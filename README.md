@@ -1,86 +1,85 @@
-# Zarobki Widget — instrukcja uruchomienia
+# Zarobki Widget
 
-Widget na ekran główny Androida pokazujący brutto/netto zarobione w bieżącym
-miesiącu. Dane liczy Twój arkusz `Godziny_pracy_2026.xlsx` — przeniesiony do
-Google Sheets, żeby telefon mógł go odpytać przez proste API (Google Apps
-Script). Wpisywanie godzin nadal odbywa się w arkuszu (na telefonie lub
-komputerze) — appka na Androida to tylko wyświetlacz widgetu.
+**Android widget showing gross/net earnings for the current month · Widżet na Androida z zarobkami brutto/netto w bieżącym miesiącu**
 
-## Pobierz gotowe APK
+🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
-Nie chcesz budować projektu sam? Gotowy plik APK jest dołączony do
-[najnowszego wydania (Releases)](https://github.com/pi0trdotsys/ZarobkiWidget/releases/latest) —
-pobierz plik `.apk` na telefon i zainstaluj (włącz instalację z
-nieznanych źródeł, jeśli system o to poprosi). To build podpisany kluczem
-debug — wystarczający do własnego użytku, nie do publikacji w Sklepie Play.
+[![CI](https://github.com/pi0trdotsys/Zarobki-Widget/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Zarobki-Widget/actions/workflows/ci.yml)
+[![License](https://img.shields.io/github/license/pi0trdotsys/Zarobki-Widget)](LICENSE)
 
-## 1. Przenieś arkusz do Google Sheets
+An Android home-screen widget that shows the gross/net amount earned in the current month. The numbers are calculated by your own spreadsheet (`Godziny_pracy_2026.xlsx`), moved to Google Sheets so the phone can query it through a simple API (Google Apps Script). You keep entering hours in the spreadsheet (on the phone or the computer) — the Android app is only the widget's display.
 
-1. Wejdź na [drive.google.com](https://drive.google.com), prześlij plik
-   `Godziny_pracy_2026.xlsx`.
-2. Kliknij go prawym przyciskiem → **Otwórz za pomocą** → **Arkusze Google**.
-   Powstanie edytowalna kopia z tymi samymi zakładkami i formułami.
-3. Sprawdź, czy zakładka **Podsumowanie** poprawnie wylicza sumy (wpisz
-   testowo kilka godzin w dowolnym miesiącu i zobacz, czy wiersze się
-   przeliczają).
+## Features
 
-## 2. Wdróż Google Apps Script jako mini-API
+- Home-screen widget with gross and net earnings for the current month
+- Refreshes automatically every 30 minutes (WorkManager) and immediately when you tap it
+- Single source of truth: the Google Sheet does all the gross/net calculations, no tax logic is duplicated in the app
+- Settings screen for the Web App URL and secret token; quick-entry screen included in the app
+- `appsscript/Code.gs` exposes the current month's row of the **Podsumowanie** (summary) sheet as JSON, protected by a token in the URL
 
-1. W otwartym arkuszu: **Rozszerzenia → Apps Script**.
-2. Usuń domyślną zawartość i wklej całą treść pliku [`appsscript/Code.gs`](appsscript/Code.gs)
-   z tego projektu.
-3. Zmień wartość `SECRET_TOKEN` na własny, długi, losowy ciąg (to jedyne
-   zabezpieczenie tego adresu — nie zostawiaj wartości domyślnej).
-4. **Wdróż → Nowe wdrożenie**:
-   - Typ: **Aplikacja internetowa** (Web app)
-   - Wykonaj jako: **Ja**
-   - Kto ma dostęp: **Każdy** (Anyone) — inaczej telefon nie połączy się bez
-     logowania Google
-5. Zatwierdź uprawnienia (Apps Script musi czytać Twój arkusz) i skopiuj
-   wygenerowany **adres URL aplikacji internetowej**.
-6. Warto od razu wkleić ten URL + `?token=TWÓJ_TOKEN` w przeglądarce — powinieneś
-   zobaczyć JSON w stylu:
+## Tech stack
+
+- Kotlin, Jetpack Glance (app widget), Jetpack Compose + Material 3
+- WorkManager for background refresh, DataStore (preferences) for settings
+- Gradle (Kotlin DSL); `minSdk 26`, `targetSdk 36`
+- Google Sheets + Google Apps Script as the backend
+
+## Getting started
+
+### Download the ready-made APK
+
+The APK is attached to the [latest release](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest) — download the `.apk` to your phone and install it (allow installs from unknown sources if the system asks). It is signed with a debug key — good enough for personal use, not for publishing in the Play Store.
+
+### 1. Move the spreadsheet to Google Sheets
+
+1. Go to [drive.google.com](https://drive.google.com) and upload `Godziny_pracy_2026.xlsx`.
+2. Right-click it → **Open with** → **Google Sheets**. This creates an editable copy with the same tabs and formulas.
+3. Check that the **Podsumowanie** tab calculates the totals correctly (enter a few test hours in any month and see whether the rows recalculate).
+
+### 2. Deploy Google Apps Script as a mini-API
+
+1. In the open spreadsheet: **Extensions → Apps Script**.
+2. Delete the default contents and paste the whole of [`appsscript/Code.gs`](appsscript/Code.gs) from this project.
+3. Change the value of `SECRET_TOKEN` to your own long, random string (it is the only protection of this address — do not leave the default value).
+4. **Deploy → New deployment**:
+   - Type: **Web app**
+   - Execute as: **Me**
+   - Who has access: **Anyone** — otherwise the phone cannot connect without a Google login
+5. Approve the permissions (Apps Script has to read your spreadsheet) and copy the generated **Web app URL**.
+6. Paste that URL + `?token=YOUR_TOKEN` into a browser — you should see JSON like:
    `{"month":"Lipiec","year":2026,"hours":12.5,"gross":475,"net":372.99}`
 
-Uwaga: jeśli kiedykolwiek zmienisz wdrożenie (np. zaktualizujesz kod), zrób
-**Zarządzaj wdrożeniami → Edytuj → Nowa wersja**, żeby URL wciąż działał ze
-zaktualizowanym kodem.
+Note: if you ever change the deployment (e.g. update the code), use **Manage deployments → Edit → New version** so the URL keeps working with the updated code.
 
-## 3. Otwórz projekt Androida
+### 3. Open the Android project
 
-1. Otwórz Android Studio → **Open** → wskaż folder `ZarobkiWidget` (ten, w
-   którym jest ten plik README).
-2. Poczekaj na Gradle sync (pobierze Kotlin/Compose/Glance/WorkManager —
-   potrzebny internet przy pierwszym otwarciu).
-3. Podłącz telefon (USB debugging) albo użyj emulatora i kliknij **Run**.
+1. Open Android Studio → **Open** → select the `Zarobki-Widget` folder (the one containing this README).
+2. Wait for the Gradle sync (it downloads Kotlin/Compose/Glance/WorkManager — internet is required on first open).
+3. Connect a phone (USB debugging) or use an emulator and click **Run**.
 
-## 4. Skonfiguruj aplikację i dodaj widget
+### 4. Configure the app and add the widget
 
-1. Po zainstalowaniu otwórz appkę **Zarobki Widget** — wklej **Web App URL**
-   oraz **Secret token** z kroku 2, zapisz.
-2. Przytrzymaj pusty obszar ekranu głównego → **Widżety** → znajdź
-   **Zarobki Widget** → przeciągnij na pulpit.
-3. Widget odświeża się automatycznie co 30 minut (WorkManager) oraz od razu
-   po dotknięciu go palcem.
+1. After installing, open the **Zarobki Widget** app — paste the **Web App URL** and the **Secret token** from step 2, then save.
+2. Long-press an empty area of the home screen → **Widgets** → find **Zarobki Widget** → drag it to the home screen.
+3. The widget refreshes automatically every 30 minutes (WorkManager) and right away when you tap it.
 
-## Jak to działa
+## How it works
 
-- Arkusz Google (ten sam, co xlsx) liczy brutto/netto tak samo jak wcześniej
-  — zakładka **Podsumowanie** ma już gotowe sumy dla każdego miesiąca.
-- `Code.gs` po prostu odczytuje wiersz bieżącego miesiąca z zakładki
-  Podsumowanie i zwraca go jako JSON, chroniony tokenem w URL.
-- Appka na Androida (Kotlin + Jetpack Glance) co 30 min woła ten adres w tle
-  (`RefreshWorker`) i zapisuje wynik w stanie widgetu; dotknięcie widgetu
-  wymusza natychmiastowe odświeżenie.
-- Zero logiki podatkowej nie jest duplikowane w appce — jedyne źródło prawdy
-  to Twój arkusz, dokładnie jak chciałeś.
+- The Google Sheet (the same as the xlsx) calculates gross/net exactly as before — the **Podsumowanie** tab already has ready totals for every month.
+- `Code.gs` simply reads the current month's row from the Podsumowanie tab and returns it as JSON, protected by a token in the URL.
+- The Android app (Kotlin + Jetpack Glance) calls that address in the background every 30 minutes (`RefreshWorker`) and stores the result in the widget state; tapping the widget forces an immediate refresh.
+- No tax logic is duplicated in the app — the only source of truth is your spreadsheet, exactly as you wanted.
 
-## Znane ograniczenia
+## Known limitations
 
-- Adres Web App jest chroniony tylko tokenem w URL, nie prawdziwym
-  uwierzytelnianiem — nie udostępniaj go nikomu.
-- Web Apps Google czasem "usypiają" i pierwsze odpytanie po dłuższej przerwie
-  bywa wolniejsze (kilka sekund) — to normalne.
-- Rok w arkuszu (`Ustawienia!B5`) musi być ustawiony na bieżący, inaczej
-  etykieta roku w widgecie będzie nieaktualna (dane miesiąca i tak liczone są
-  po bieżącej dacie telefonu/serwera Google, nie po tym polu).
+- The Web App address is protected only by a token in the URL, not by real authentication — do not share it with anyone.
+- Google Web Apps sometimes "go to sleep" and the first request after a longer break can be slower (a few seconds) — this is normal.
+- The year in the spreadsheet (`Ustawienia!B5`) must be set to the current one, otherwise the year label in the widget will be out of date (the month data is still calculated from the current date of the phone/Google server, not from that field).
+
+## Project status
+
+Active
+
+## License
+
+MIT — see [LICENSE](LICENSE)
