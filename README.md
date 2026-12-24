@@ -1,94 +1,166 @@
+<div align="center">
+
 # Zarobki Widget
 
-**Android widget showing gross/net earnings for the current month · Widżet na Androida z zarobkami brutto/netto w bieżącym miesiącu**
+**An Android widget that shows how much you have earned this month, gross and net, straight from your own Google spreadsheet.**
 
 🇬🇧 English · [🇵🇱 Polski](README.pl.md)
 
 [![CI](https://github.com/pi0trdotsys/Zarobki-Widget/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Zarobki-Widget/actions/workflows/ci.yml)
+[![Release](https://img.shields.io/github/v/release/pi0trdotsys/Zarobki-Widget)](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest)
+![Android 8+](https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white)
 [![License](https://img.shields.io/github/license/pi0trdotsys/Zarobki-Widget)](LICENSE)
 
-An Android home-screen widget that shows the gross/net amount earned in the current month. The numbers are calculated by your own spreadsheet (`Godziny_pracy_2026.xlsx`), moved to Google Sheets so the phone can query it through a simple API (Google Apps Script). You keep entering hours in the spreadsheet (on the phone or the computer) - the Android app is only the widget's display.
+[**Download**](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest) · [Changelog](CHANGELOG.md) · [Report a problem](https://github.com/pi0trdotsys/Zarobki-Widget/issues)
+
+</div>
+
+You keep your working hours in a Google spreadsheet, and the spreadsheet calculates the pay. This widget puts the current month's result on the home screen and lets you add hours without opening the spreadsheet. The app has no tax rules of its own, so it always shows the same amounts as the sheet.
+
+"Zarobki" is Polish for "earnings". The interface is in Polish, so names from the app are given here with a translation. The spreadsheet itself is not in this repository: you need your own, with the [layout described below](#spreadsheet-layout).
 
 ## Features
 
-- Home-screen widget with gross and net earnings for the current month
-- Refreshes automatically every 30 minutes (WorkManager) and immediately when you tap it
-- Single source of truth: the Google Sheet does all the gross/net calculations, no tax logic is duplicated in the app
-- In-app updates: the app lists every change since the installed version, then downloads, verifies and installs the new one ([`CHANGELOG.md`](CHANGELOG.md))
-- Settings screen for the Web App URL and secret token; quick-entry screen included in the app
-- `appsscript/Code.gs` exposes the current month's row of the **Podsumowanie** (summary) sheet as JSON, protected by a token in the URL
-
-## Tech stack
-
-- Kotlin, Jetpack Glance (app widget), Jetpack Compose + Material 3
-- WorkManager for background refresh, DataStore (preferences) for settings
-- Gradle (Kotlin DSL); `minSdk 26`, `targetSdk 36`
-- Google Sheets + Google Apps Script as the backend
+- **Gross and net at a glance:** the current month on the home screen, from a small 2×1 widget up.
+- **Hours without the spreadsheet:** the **+** button opens a small window for today or yesterday. The hours go straight to the sheet and the widget updates at once.
+- **Fresh amounts:** every 30 minutes in the background and after every tap.
+- **No connection, no problem:** the last amounts stay on the widget until the next successful refresh.
+- **One source of truth:** all calculations stay in your spreadsheet.
+- **Eight themes:** for the app and the widget, including Material You, which takes its colors from the wallpaper (Android 12 or newer).
+- **Export of the whole year:** CSV or PDF, sent wherever you choose. The CSV opens correctly in the Polish version of Excel and in Google Sheets.
+- **Ready for a new year:** when the sheet is from another year, the app says so instead of showing old amounts as current.
+- **Updates from inside the app:** you see every change first, then the app downloads, checks and installs the new version.
 
 ## Getting started
 
-### Download the ready-made APK
+You need a phone with Android 8 or newer and a Google account.
 
-The APK is attached to the [latest release](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest) - download the `.apk` to your phone and install it (allow installs from unknown sources if the system asks). It is signed with a debug key - good enough for personal use, not for publishing in the Play Store.
+### Prepare the spreadsheet
 
-### 1. Move the spreadsheet to Google Sheets
+1. Upload your spreadsheet to [Google Drive](https://drive.google.com), right-click it and choose **Open with → Google Sheets**. You get an editable copy with the same tabs and formulas.
+2. Compare it with the [layout the script expects](#spreadsheet-layout).
+3. Enter a few test hours in any month and check that the totals in **Podsumowanie** (summary) change.
 
-1. Go to [drive.google.com](https://drive.google.com) and upload `Godziny_pracy_2026.xlsx`.
-2. Right-click it → **Open with** → **Google Sheets**. This creates an editable copy with the same tabs and formulas.
-3. Check that the **Podsumowanie** tab calculates the totals correctly (enter a few test hours in any month and see whether the rows recalculate).
+### Deploy the script
 
-### 2. Deploy Google Apps Script as a mini-API
+1. In the spreadsheet open **Extensions → Apps Script**, delete the default code and paste the whole [`appsscript/Code.gs`](appsscript/Code.gs).
+2. Change `SECRET_TOKEN` to your own long, random text. It is the only protection of your data, so don't leave the default value.
+3. Choose **Deploy → New deployment**, type **Web app**, execute as **Me**, access **Anyone**. With any other access the phone can't connect without signing in to Google.
+4. Approve the permissions: the script reads the summary and saves the hours you enter on the phone. Copy the **Web app URL**.
+5. To test it, open the address in a browser with `?token=YOUR_TOKEN` at the end. You should see something like this:
 
-1. In the open spreadsheet: **Extensions → Apps Script**.
-2. Delete the default contents and paste the whole of [`appsscript/Code.gs`](appsscript/Code.gs) from this project.
-3. Change the value of `SECRET_TOKEN` to your own long, random string (it is the only protection of this address - do not leave the default value).
-4. **Deploy → New deployment**:
-   - Type: **Web app**
-   - Execute as: **Me**
-   - Who has access: **Anyone** - otherwise the phone cannot connect without a Google login
-5. Approve the permissions (Apps Script has to read your spreadsheet) and copy the generated **Web app URL**.
-6. Paste that URL + `?token=YOUR_TOKEN` into a browser - you should see JSON like:
-   `{"month":"Lipiec","year":2026,"hours":12.5,"gross":475,"net":372.99}`
+   ```json
+   {"month":"Lipiec","year":2026,"hours":12.5,"gross":475,"net":372.99,"editUrl":"https://docs.google.com/…"}
+   ```
 
-Note: if you ever change the deployment (e.g. update the code), use **Manage deployments → Edit → New version** so the URL keeps working with the updated code.
+If you change the script later, use **Deploy → Manage deployments → Edit → New version**, so that the address stays the same.
 
-### 3. Open the Android project
+### Install
 
-1. Open Android Studio → **Open** → select the `Zarobki-Widget` folder (the one containing this README).
-2. Wait for the Gradle sync (it downloads Kotlin/Compose/Glance/WorkManager - internet is required on first open).
-3. Connect a phone (USB debugging) or use an emulator and click **Run**.
+1. Download `ZarobkiWidget-<version>.apk` from the [latest release](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest) on the phone and open it. Android asks whether your browser may install apps; allow it and confirm.
+2. In the app paste the address into **Adres Web App (Apps Script)** and the token into **Tajny token** (secret token), then tap **Zapisz i odśwież** (save and refresh). The current month appears under the button.
+3. Press and hold an empty spot on the home screen, open the widget list, find **Zarobki Widget** and drag it to the screen.
 
-### 4. Configure the app and add the widget
+The APK is signed with a debug key. That is enough for your own phone, but not for the Play Store.
 
-1. After installing, open the **Zarobki Widget** app - paste the **Web App URL** and the **Secret token** from step 2, then tap **Zapisz i odśwież** (save and refresh). The current month appears under the button.
-2. Long-press an empty area of the home screen → **Widgets** → find **Zarobki Widget** → drag it to the home screen.
-3. The widget refreshes automatically every 30 minutes (WorkManager) and right away when you tap it.
+### Update
 
-### 5. Switch to a new year
+The app looks for a new version when you open it, at most every 6 hours. Before the update it lists every change since your version, including the versions you skipped. Then it downloads the APK, checks its SHA-256, package name, version and signature, and hands it to Android. The first time, Android asks whether Zarobki Widget may install apps. Your settings stay, and after the update the app shows once what is new. You can also check yourself at the bottom of the settings screen, where the history of changes is kept.
 
-One spreadsheet covers one year. From January 1 the app and the widget show **Arkusz z 2026** (sheet from 2026) instead of last year's amounts until you switch:
+Versions older than 1.7 can't update themselves. Install the new APK over the old one once.
+
+If the app says that the Apps Script deployment is out of date, paste the new `Code.gs` again, keep your token and deploy a **new version**.
+
+### Build from source
+
+You need JDK 21 and the Android SDK (API 36).
+
+```sh
+git clone https://github.com/pi0trdotsys/Zarobki-Widget.git
+cd Zarobki-Widget
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+You can also open the folder in Android Studio, wait until Gradle downloads the libraries, connect a phone with USB debugging or start an emulator, and click **Run**.
+
+## Usage
+
+- **Tap the amounts** to refresh them. The ↻ sign next to the month means that it is running.
+- **Tap +** to enter hours. Choose **Dziś** (today) or **Wczoraj** (yesterday), set the hours in half-hour steps or with the 4, 6, 8, 10 and 12 hour buttons, and tap **Zapisz** (save). The window shows what the sheet has now, and 0 hours removes the entry. **Otwórz arkusz** (open the spreadsheet) goes to that day's cell in Google Sheets.
+- **Resize the widget** to see more:
+
+| Size | What you see |
+|---|---|
+| 2×1 | the month in short, gross (`B`) and net (`N`) without decimals |
+| 3×1 | the full month and both amounts in one row |
+| 3×2 and more | both amounts with decimals and the time of the last refresh |
+
+### Switch to a new year
+
+One spreadsheet covers one year. From January 1 the app and the widget show, for example, **Arkusz z 2026** (sheet from 2026) instead of last year's amounts until you switch:
 
 1. In Google Sheets choose **File → Make a copy** to keep the past year.
 2. In the connected spreadsheet clear the hours in every month and enter the new year in `Ustawienia!B5`.
-3. In the app tap **Zapisz i odśwież**. The URL and the token stay the same.
+3. In the app tap **Zapisz i odśwież**. The address and the token stay the same.
 
 ## How it works
 
-- The Google Sheet (the same as the xlsx) calculates gross/net exactly as before - the **Podsumowanie** tab already has ready totals for every month.
-- `Code.gs` simply reads the current month's row from the Podsumowanie tab and returns it as JSON, protected by a token in the URL.
-- The Android app (Kotlin + Jetpack Glance) calls that address in the background every 30 minutes (`RefreshWorker`) and stores the result in the widget state; tapping the widget forces an immediate refresh.
-- No tax logic is duplicated in the app - the only source of truth is your spreadsheet, exactly as you wanted.
+1. The spreadsheet calculates gross and net. Its **Podsumowanie** tab has the totals for every month.
+2. `Code.gs` runs in Google Apps Script. It returns the row of the current month as JSON and saves hours for a given day, only for requests with the right token.
+3. The app asks the script every 30 minutes and after a tap, and keeps the last answer on the widget.
 
-## Known limitations
+### Spreadsheet layout
 
-- The Web App address is protected only by a token in the URL, not by real authentication - do not share it with anyone.
-- Google Web Apps sometimes "go to sleep" and the first request after a longer break can be slower (a few seconds) - this is normal.
-- The script picks the row by month only, so a spreadsheet from another year returns that year's amounts. The app compares `Ustawienia!B5` with the current year and shows **Arkusz z 2026** instead of them - see [Switch to a new year](#5-switch-to-a-new-year).
+The script expects these tabs, with Polish names:
+
+| Tab | What is in it |
+|---|---|
+| `Podsumowanie` (summary) | rows 4 to 15, one for each month: name in A, hours in B, gross in C, net in D |
+| `Ustawienia` (settings) | the year in cell `B5` |
+| `Styczeń` to `Grudzień` (January to December) | day 1 in row 4, the next days below it, hours in column D |
+
+The script was written for a file called `Godziny_pracy_2026.xlsx`. Rates, taxes and everything else are up to you. If your spreadsheet looks different, change the rows and columns in `Code.gs`.
+
+## Privacy
+
+- The app connects to two places: your own script at Google, and GitHub, where it looks for new versions of the app and downloads an update when you tap the button. GitHub gets no data about you or your earnings; it sees your IP address, like any website.
+- There is no analytics. The address and the token are stored in the app on your phone; if Android's own backup is turned on, it may include them.
+- **Don't share the address and the token.** Anyone who has both can read your earnings and change the hours. If they leak, change `SECRET_TOKEN` in the script, deploy a new version and enter the new token in the app.
+
+## Tech stack
+
+- **App:** Kotlin, Jetpack Glance for the widget, Jetpack Compose with Material 3
+- **Background work and settings:** WorkManager and DataStore
+- **Backend:** Google Sheets and Google Apps Script
+- **Build:** Gradle with the Kotlin DSL, Android 8.0 or newer (`minSdk 26`, `targetSdk 36`), GitHub Actions
+
+## Development
+
+| Path | What is inside |
+|---|---|
+| `app/src/main/java/com/piotr/zarobki/` | the widget, the settings screen, the hours window and the connection to the script |
+| `app/src/main/java/com/piotr/zarobki/update/` | updates from inside the app |
+| `appsscript/Code.gs` | the script for Google Sheets |
+| [`CHANGELOG.md`](CHANGELOG.md) | changes in every version, in Polish; the app shows the same text before and after an update |
+
+Tests:
+
+```sh
+./gradlew testDebugUnitTest
+```
+
+To release a version, raise `versionName` and `versionCode` in `app/build.gradle.kts`, describe the changes in `CHANGELOG.md`, merge, and run the **Release** workflow in GitHub Actions.
 
 ## Project status
 
-Active
+Active. Known limitations:
+
+- The interface is only in Polish.
+- The script address is protected by the token only, not by signing in.
+- Google puts the script to sleep, so the first request after a longer break can take a few seconds. This is normal.
+- The script picks the row by month only. That is why the app compares `Ustawienia!B5` with the current year and asks you to [switch to a new year](#switch-to-a-new-year).
 
 ## License
 
-MIT - see [LICENSE](LICENSE)
+MIT, see [LICENSE](LICENSE).
