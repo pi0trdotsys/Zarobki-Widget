@@ -50,6 +50,15 @@ sealed class DayResult {
 
 private const val OUTDATED_SCRIPT = "Zaktualizuj wdrożenie Apps Script (brak obsługi wpisywania godzin)"
 
+internal fun parseEarnings(json: JSONObject) = EarningsData(
+    month = json.optString("month", "-"),
+    year = json.optInt("year", 0),
+    hours = json.optDouble("hours", 0.0),
+    gross = json.optDouble("gross", 0.0),
+    net = json.optDouble("net", 0.0),
+    editUrl = json.optString("editUrl", "")
+)
+
 class EarningsRepository {
 
     suspend fun fetch(webAppUrl: String, secretToken: String): FetchResult =
@@ -111,15 +120,6 @@ class EarningsRepository {
                 FetchResult.Error(e.message ?: "Nieznany błąd połączenia")
             }
         }
-
-    private fun parseEarnings(json: JSONObject) = EarningsData(
-        month = json.optString("month", "-"),
-        year = json.optInt("year", 0),
-        hours = json.optDouble("hours", 0.0),
-        gross = json.optDouble("gross", 0.0),
-        net = json.optDouble("net", 0.0),
-        editUrl = json.optString("editUrl", "")
-    )
 
     private fun request(webAppUrl: String, secretToken: String, vararg params: Pair<String, String>): JSONObject {
         if (webAppUrl.isBlank()) throw IllegalStateException("Brak skonfigurowanego adresu URL")

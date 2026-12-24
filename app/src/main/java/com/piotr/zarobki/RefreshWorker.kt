@@ -16,42 +16,43 @@ class RefreshWorker(appContext: Context, params: WorkerParameters) :
 
     override suspend fun doWork(): Result {
         val context = applicationContext
+        if (GlanceAppWidgetManager(context).getGlanceIds(EarningsWidget::class.java).isEmpty()) return Result.success()
         val settings = SettingsRepository(context).current()
-        val ids = GlanceAppWidgetManager(context).getGlanceIds(EarningsWidget::class.java)
-        if (ids.isEmpty()) return Result.success()
-
-        if (!settings.isConfigured) {
-            updateWidgets(context) {
-                this[WidgetKeys.STATUS] = "error"
-                this[WidgetKeys.ERROR_MSG] = "Otwórz aplikację i podaj adres URL"
-                this[WidgetKeys.REFRESHING] = false
-            }
-            return Result.success()
-        }
-
-        return when (val result = EarningsRepository().fetch(settings.webAppUrl, settings.secretToken)) {
-            is FetchResult.Success -> {
-                storeEarnings(context, result.data, settings.theme)
-                Result.success()
-            }
-            is FetchResult.Error -> {
-                updateWidgets(context) {
-                    this[WidgetKeys.THEME] = settings.theme
-                    if (this[WidgetKeys.STATUS] != "ok") this[WidgetKeys.STATUS] = "error"
-                    this[WidgetKeys.ERROR_MSG] = result.message
-                    this[WidgetKeys.REFRESHING] = false
-                }
-                Result.retry()
-            }
+        return when (refreshEarnings(context, settings)) {
+            is FetchResult.Success -> Result.success()
+            is FetchResult.Error -> if (settings.isConfigured) Result.retry() else Result.success()
         }
     }
+}
+
+/** Pobiera bieżący miesiąc i wpisuje go do widżetów. Wspólne dla pracy w tle i przycisku „Zapisz i odśwież”. */
+suspend fun refreshEarnings(context: Context, settings: AppSettings): FetchResult {
+    if (!settings.isConfigured) {
+        updateWidgets(context) {
+            this[WidgetKeys.STATUS] = "error"
+            this[WidgetKeys.ERROR_MSG] = "Otwórz aplikację i podaj adres URL"
+            this[WidgetKeys.REFRESHING] = false
+        }
+        return FetchResult.Error("Podaj adres Web App")
+    }
+    val result = EarningsRepository().fetch(settings.webAppUrl, settings.secretToken)
+    when (result) {
+        is FetchResult.Success -> storeEarnings(context, result.data, settings.theme)
+        is FetchResult.Error -> updateWidgets(context) {
+            this[WidgetKeys.THEME] = settings.theme
+            if (!hasSheetData()) this[WidgetKeys.STATUS] = "error"
+            this[WidgetKeys.ERROR_MSG] = result.message
+            this[WidgetKeys.REFRESHING] = false
+        }
+    }
+    return result
 }
 
 suspend fun storeEarnings(context: Context, data: EarningsData, theme: String) {
     val timeLabel = SimpleDateFormat("HH:mm", Locale.forLanguageTag("pl-PL")).format(Date())
     updateWidgets(context) {
         this[WidgetKeys.THEME] = theme
-        this[WidgetKeys.STATUS] = "ok"
+        this[WidgetKeys.STATUS] = if (otherYearLabel(data.year) == null) WidgetStatus.OK else WidgetStatus.OTHER_YEAR
         this[WidgetKeys.MONTH] = data.month
         this[WidgetKeys.YEAR] = data.year
         this[WidgetKeys.GROSS] = data.gross
