@@ -1,72 +1,104 @@
+<div align="center">
+
 # Zarobki Widget
 
-**Android widget showing gross/net earnings for the current month · Widżet na Androida z zarobkami brutto/netto w bieżącym miesiącu**
+**Widget na Androida, który pokazuje zarobki z tego miesiąca, brutto i netto, prosto z Twojego arkusza Google.**
 
 [🇬🇧 English](README.md) · 🇵🇱 Polski
 
 [![CI](https://github.com/pi0trdotsys/Zarobki-Widget/actions/workflows/ci.yml/badge.svg)](https://github.com/pi0trdotsys/Zarobki-Widget/actions/workflows/ci.yml)
-[![License](https://img.shields.io/github/license/pi0trdotsys/Zarobki-Widget)](LICENSE)
+[![Wydanie](https://img.shields.io/github/v/release/pi0trdotsys/Zarobki-Widget)](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest)
+![Android 8+](https://img.shields.io/badge/Android-8%2B-3DDC84?logo=android&logoColor=white)
+[![Licencja](https://img.shields.io/github/license/pi0trdotsys/Zarobki-Widget)](LICENSE)
 
-Widget na ekran główny Androida pokazujący brutto/netto zarobione w bieżącym miesiącu. Dane liczy Twój arkusz `Godziny_pracy_2026.xlsx` - przeniesiony do Google Sheets, żeby telefon mógł go odpytać przez proste API (Google Apps Script). Wpisywanie godzin nadal odbywa się w arkuszu (na telefonie lub komputerze) - appka na Androida to tylko wyświetlacz widgetu.
+[**Pobierz**](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest) · [Lista zmian](CHANGELOG.md) · [Zgłoś problem](https://github.com/pi0trdotsys/Zarobki-Widget/issues)
+
+</div>
+
+Godziny pracy zapisujesz w arkuszu Google, a arkusz liczy wypłatę. Ten widget pokazuje wynik z bieżącego miesiąca na ekranie głównym i pozwala dopisać godziny bez otwierania arkusza. Aplikacja nie ma własnych reguł podatkowych, więc zawsze pokazuje te same kwoty co arkusz.
+
+Aplikacja jest po polsku. Samego arkusza nie ma w tym repozytorium: potrzebujesz własnego, o [układzie opisanym niżej](#układ-arkusza).
 
 ## Funkcje
 
-- Widget na ekran główny z kwotami brutto i netto za bieżący miesiąc
-- Automatyczne odświeżanie co 30 minut (WorkManager) oraz od razu po dotknięciu widgetu
-- Jedno źródło prawdy: arkusz Google liczy brutto/netto, appka nie duplikuje logiki podatkowej
-- Aktualizacje w aplikacji: wypisuje wszystkie zmiany od zainstalowanej wersji, potem pobiera nową, sprawdza ją i instaluje ([`CHANGELOG.md`](CHANGELOG.md))
-- Ekran ustawień (adres Web App i sekretny token) oraz ekran szybkiego wpisu w aplikacji
-- `appsscript/Code.gs` zwraca wiersz bieżącego miesiąca z zakładki **Podsumowanie** jako JSON, chroniony tokenem w URL
-
-## Technologie
-
-- Kotlin, Jetpack Glance (widget), Jetpack Compose + Material 3
-- WorkManager (odświeżanie w tle), DataStore (ustawienia)
-- Gradle (Kotlin DSL); `minSdk 26`, `targetSdk 36`
-- Google Sheets + Google Apps Script jako backend
+- **Brutto i netto od razu widoczne:** bieżący miesiąc na ekranie głównym, już w małym widgecie 2×1.
+- **Godziny bez otwierania arkusza:** przycisk **+** otwiera małe okno na dziś albo wczoraj. Godziny trafiają prosto do arkusza, a widget od razu się odświeża.
+- **Świeże kwoty:** co 30 minut w tle i po każdym dotknięciu.
+- **Brak sieci nie przeszkadza:** ostatnie kwoty zostają na widgecie do następnego udanego odświeżenia.
+- **Jedno źródło prawdy:** wszystkie obliczenia zostają w Twoim arkuszu.
+- **Osiem motywów:** dla aplikacji i widgetu, w tym Material You, który bierze kolory z tapety (Android 12 lub nowszy).
+- **Eksport całego roku:** CSV albo PDF, wysłany tam, gdzie wybierzesz. CSV otwiera się poprawnie w polskim Excelu i w Arkuszach Google.
+- **Gotowy na nowy rok:** gdy arkusz jest z innego roku, aplikacja o tym mówi, zamiast pokazywać stare kwoty jako bieżące.
+- **Aktualizacje z wnętrza aplikacji:** najpierw widzisz wszystkie zmiany, potem aplikacja pobiera, sprawdza i instaluje nową wersję.
 
 ## Jak zacząć
 
-### Pobierz gotowe APK
+Potrzebujesz telefonu z Androidem 8 lub nowszym i konta Google.
 
-Nie chcesz budować projektu sam? Gotowy plik APK jest dołączony do [najnowszego wydania (Releases)](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest) - pobierz plik `.apk` na telefon i zainstaluj (włącz instalację z nieznanych źródeł, jeśli system o to poprosi). To build podpisany kluczem debug - wystarczający do własnego użytku, nie do publikacji w Sklepie Play.
+### Przygotowanie arkusza
 
-### 1. Przenieś arkusz do Google Sheets
+1. Prześlij swój arkusz na [Dysk Google](https://drive.google.com), kliknij go prawym przyciskiem i wybierz **Otwórz za pomocą → Arkusze Google**. Powstanie edytowalna kopia z tymi samymi zakładkami i formułami.
+2. Porównaj ją z [układem, którego oczekuje skrypt](#układ-arkusza).
+3. Wpisz na próbę kilka godzin w dowolnym miesiącu i sprawdź, czy sumy w zakładce **Podsumowanie** się zmieniają.
 
-1. Wejdź na [drive.google.com](https://drive.google.com), prześlij plik `Godziny_pracy_2026.xlsx`.
-2. Kliknij go prawym przyciskiem → **Otwórz za pomocą** → **Arkusze Google**. Powstanie edytowalna kopia z tymi samymi zakładkami i formułami.
-3. Sprawdź, czy zakładka **Podsumowanie** poprawnie wylicza sumy (wpisz testowo kilka godzin w dowolnym miesiącu i zobacz, czy wiersze się przeliczają).
+### Wdrożenie skryptu
 
-### 2. Wdróż Google Apps Script jako mini-API
+1. W arkuszu otwórz **Rozszerzenia → Apps Script**, usuń domyślny kod i wklej cały plik [`appsscript/Code.gs`](appsscript/Code.gs).
+2. Zmień `SECRET_TOKEN` na własny, długi, losowy tekst. To jedyne zabezpieczenie Twoich danych, więc nie zostawiaj wartości domyślnej.
+3. Wybierz **Wdróż → Nowe wdrożenie**, typ **Aplikacja internetowa**, wykonaj jako **Ja**, dostęp **Każdy**. Przy innym dostępie telefon nie połączy się bez logowania do Google.
+4. Zatwierdź uprawnienia: skrypt czyta podsumowanie i zapisuje godziny wpisane na telefonie. Skopiuj **adres URL aplikacji internetowej**.
+5. Żeby to sprawdzić, otwórz ten adres w przeglądarce z dopiskiem `?token=TWÓJ_TOKEN` na końcu. Zobaczysz coś takiego:
 
-1. W otwartym arkuszu: **Rozszerzenia → Apps Script**.
-2. Usuń domyślną zawartość i wklej całą treść pliku [`appsscript/Code.gs`](appsscript/Code.gs) z tego projektu.
-3. Zmień wartość `SECRET_TOKEN` na własny, długi, losowy ciąg (to jedyne zabezpieczenie tego adresu - nie zostawiaj wartości domyślnej).
-4. **Wdróż → Nowe wdrożenie**:
-   - Typ: **Aplikacja internetowa** (Web app)
-   - Wykonaj jako: **Ja**
-   - Kto ma dostęp: **Każdy** (Anyone) - inaczej telefon nie połączy się bez logowania Google
-5. Zatwierdź uprawnienia (Apps Script musi czytać Twój arkusz) i skopiuj wygenerowany **adres URL aplikacji internetowej**.
-6. Warto od razu wkleić ten URL + `?token=TWÓJ_TOKEN` w przeglądarce - powinieneś zobaczyć JSON w stylu:
-   `{"month":"Lipiec","year":2026,"hours":12.5,"gross":475,"net":372.99}`
+   ```json
+   {"month":"Lipiec","year":2026,"hours":12.5,"gross":475,"net":372.99,"editUrl":"https://docs.google.com/…"}
+   ```
 
-Uwaga: jeśli kiedykolwiek zmienisz wdrożenie (np. zaktualizujesz kod), zrób **Zarządzaj wdrożeniami → Edytuj → Nowa wersja**, żeby URL wciąż działał ze zaktualizowanym kodem.
+Gdy później zmienisz skrypt, użyj **Wdróż → Zarządzaj wdrożeniami → Edytuj → Nowa wersja**, żeby adres został ten sam.
 
-### 3. Otwórz projekt Androida
+### Instalacja
 
-1. Otwórz Android Studio → **Open** → wskaż folder `Zarobki-Widget` (ten, w którym jest ten plik README).
-2. Poczekaj na Gradle sync (pobierze Kotlin/Compose/Glance/WorkManager - potrzebny internet przy pierwszym otwarciu).
-3. Podłącz telefon (USB debugging) albo użyj emulatora i kliknij **Run**.
+1. Pobierz na telefon `ZarobkiWidget-<wersja>.apk` z [najnowszego wydania](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest) i otwórz go. Android zapyta, czy przeglądarka może instalować aplikacje; zezwól i potwierdź.
+2. W aplikacji wklej adres w pole **Adres Web App (Apps Script)**, a token w pole **Tajny token**, i dotknij **Zapisz i odśwież**. Pod przyciskiem pojawi się bieżący miesiąc.
+3. Przytrzymaj puste miejsce na ekranie głównym, otwórz listę widgetów, znajdź **Zarobki Widget** i przeciągnij go na ekran.
 
-### 4. Skonfiguruj aplikację i dodaj widget
+Plik APK jest podpisany kluczem debug. To wystarczy na własny telefon, ale nie do Sklepu Play.
 
-1. Po zainstalowaniu otwórz appkę **Zarobki Widget** - wklej **Web App URL** oraz **Secret token** z kroku 2, dotknij **Zapisz i odśwież**. Pod przyciskiem pojawi się bieżący miesiąc.
-2. Przytrzymaj pusty obszar ekranu głównego → **Widżety** → znajdź **Zarobki Widget** → przeciągnij na pulpit.
-3. Widget odświeża się automatycznie co 30 minut (WorkManager) oraz od razu po dotknięciu go palcem.
+### Aktualizacja
 
-### 5. Przejście na nowy rok
+Aplikacja szuka nowej wersji po otwarciu, najwyżej co 6 godzin. Przed aktualizacją wypisuje wszystkie zmiany od Twojej wersji, także z pominiętych wydań. Potem pobiera plik APK, sprawdza jego sumę SHA-256, nazwę pakietu, wersję i podpis i oddaje go Androidowi. Za pierwszym razem Android zapyta, czy Zarobki Widget może instalować aplikacje. Ustawienia zostają, a po aktualizacji aplikacja raz pokazuje, co nowego. Możesz też sprawdzić to samodzielnie na dole ekranu ustawień, gdzie zostaje historia zmian.
 
-Jeden arkusz to jeden rok. Od 1 stycznia aplikacja i widget pokazują **Arkusz z 2026** zamiast zeszłorocznych kwot, dopóki nie przejdziesz na nowy rok:
+Wersje starsze niż 1.7 nie umieją się aktualizować. Zainstaluj raz nowy plik APK na starą aplikację.
+
+Jeśli aplikacja napisze, że trzeba zaktualizować wdrożenie Apps Script, wklej nowy `Code.gs`, zachowaj swój token i wdróż **nową wersję**.
+
+### Budowanie ze źródeł
+
+Potrzebujesz JDK 21 i Android SDK (API 36).
+
+```sh
+git clone https://github.com/pi0trdotsys/Zarobki-Widget.git
+cd Zarobki-Widget
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
+
+Możesz też otworzyć ten folder w Android Studio, poczekać, aż Gradle pobierze biblioteki, podłączyć telefon z debugowaniem USB albo włączyć emulator i kliknąć **Run**.
+
+## Obsługa
+
+- **Dotknij kwot**, żeby je odświeżyć. Znak ↻ przy nazwie miesiąca oznacza, że to trwa.
+- **Dotknij +**, żeby wpisać godziny. Wybierz **Dziś** albo **Wczoraj**, ustaw godziny co pół godziny lub przyciskami 4, 6, 8, 10 i 12 h i dotknij **Zapisz**. Okno pokazuje, co jest teraz w arkuszu, a 0 godzin usuwa wpis. **Otwórz arkusz** przenosi do komórki tego dnia w Arkuszach Google.
+- **Zmień rozmiar widgetu**, żeby zobaczyć więcej:
+
+| Rozmiar | Co widać |
+|---|---|
+| 2×1 | skrót miesiąca, brutto (`B`) i netto (`N`) bez groszy |
+| 3×1 | pełna nazwa miesiąca i obie kwoty w jednym wierszu |
+| 3×2 i większe | obie kwoty z groszami i godzina ostatniego odświeżenia |
+
+### Przejście na nowy rok
+
+Jeden arkusz to jeden rok. Od 1 stycznia aplikacja i widget pokazują na przykład **Arkusz z 2026** zamiast zeszłorocznych kwot, dopóki nie przejdziesz na nowy rok:
 
 1. W Arkuszach Google wybierz **Plik → Utwórz kopię**, żeby zachować poprzedni rok.
 2. W podłączonym arkuszu wyczyść godziny we wszystkich miesiącach i wpisz nowy rok w `Ustawienia!B5`.
@@ -74,21 +106,61 @@ Jeden arkusz to jeden rok. Od 1 stycznia aplikacja i widget pokazują **Arkusz z
 
 ## Jak to działa
 
-- Arkusz Google (ten sam, co xlsx) liczy brutto/netto tak samo jak wcześniej - zakładka **Podsumowanie** ma już gotowe sumy dla każdego miesiąca.
-- `Code.gs` po prostu odczytuje wiersz bieżącego miesiąca z zakładki Podsumowanie i zwraca go jako JSON, chroniony tokenem w URL.
-- Appka na Androida (Kotlin + Jetpack Glance) co 30 min woła ten adres w tle (`RefreshWorker`) i zapisuje wynik w stanie widgetu; dotknięcie widgetu wymusza natychmiastowe odświeżenie.
-- Zero logiki podatkowej nie jest duplikowane w appce - jedyne źródło prawdy to Twój arkusz, dokładnie jak chciałeś.
+1. Arkusz liczy brutto i netto. W zakładce **Podsumowanie** są sumy dla każdego miesiąca.
+2. `Code.gs` działa w Google Apps Script. Zwraca wiersz bieżącego miesiąca jako JSON i zapisuje godziny w podanym dniu, tylko dla zapytań z właściwym tokenem.
+3. Aplikacja pyta skrypt co 30 minut i po dotknięciu, a ostatnią odpowiedź trzyma na widgecie.
 
-## Znane ograniczenia
+### Układ arkusza
 
-- Adres Web App jest chroniony tylko tokenem w URL, nie prawdziwym uwierzytelnianiem - nie udostępniaj go nikomu.
-- Web Apps Google czasem "usypiają" i pierwsze odpytanie po dłuższej przerwie bywa wolniejsze (kilka sekund) - to normalne.
-- Skrypt wybiera wiersz tylko po miesiącu, więc arkusz z innego roku zwraca kwoty z tamtego roku. Aplikacja porównuje `Ustawienia!B5` z bieżącym rokiem i zamiast nich pokazuje **Arkusz z 2026** - zobacz [Przejście na nowy rok](#5-przejście-na-nowy-rok).
+Skrypt oczekuje takich zakładek:
+
+| Zakładka | Co w niej jest |
+|---|---|
+| `Podsumowanie` | wiersze od 4 do 15, po jednym na miesiąc: nazwa w A, godziny w B, brutto w C, netto w D |
+| `Ustawienia` | rok w komórce `B5` |
+| od `Styczeń` do `Grudzień` | dzień 1 w wierszu 4, następne dni pod nim, godziny w kolumnie D |
+
+Skrypt powstał dla pliku `Godziny_pracy_2026.xlsx`. Stawki, podatki i cała reszta zależą od Ciebie. Jeśli Twój arkusz wygląda inaczej, zmień wiersze i kolumny w `Code.gs`.
+
+## Prywatność
+
+- Aplikacja łączy się z dwoma miejscami: z Twoim własnym skryptem w Google i z GitHubem, gdzie szuka nowych wersji aplikacji i skąd pobiera aktualizację, gdy dotkniesz przycisku. GitHub nie dostaje danych o Tobie ani o zarobkach; widzi adres IP, jak każda strona.
+- Nie ma analityki. Adres i token są zapisane w aplikacji na telefonie; jeśli włączona jest kopia zapasowa Androida, może je objąć.
+- **Nie udostępniaj adresu i tokenu.** Kto ma oba, może odczytać Twoje zarobki i zmienić godziny. Jeśli wyciekną, zmień `SECRET_TOKEN` w skrypcie, wdróż nową wersję i wpisz nowy token w aplikacji.
+
+## Technologie
+
+- **Aplikacja:** Kotlin, Jetpack Glance do widgetu, Jetpack Compose z Material 3
+- **Praca w tle i ustawienia:** WorkManager i DataStore
+- **Backend:** Arkusze Google i Google Apps Script
+- **Budowanie:** Gradle z Kotlin DSL, Android 8.0 lub nowszy (`minSdk 26`, `targetSdk 36`), GitHub Actions
+
+## Dla deweloperów
+
+| Ścieżka | Co jest w środku |
+|---|---|
+| `app/src/main/java/com/piotr/zarobki/` | widget, ekran ustawień, okno godzin i połączenie ze skryptem |
+| `app/src/main/java/com/piotr/zarobki/update/` | aktualizacje z wnętrza aplikacji |
+| `appsscript/Code.gs` | skrypt do Arkuszy Google |
+| [`CHANGELOG.md`](CHANGELOG.md) | zmiany w każdej wersji; ten sam tekst aplikacja pokazuje przed aktualizacją i po niej |
+
+Testy:
+
+```sh
+./gradlew testDebugUnitTest
+```
+
+Żeby wydać wersję, podnieś `versionName` i `versionCode` w `app/build.gradle.kts`, opisz zmiany w `CHANGELOG.md`, scal i uruchom workflow **Release** w GitHub Actions.
 
 ## Status projektu
 
-Aktywny
+Aktywny. Znane ograniczenia:
+
+- Interfejs jest tylko po polsku.
+- Adres skryptu jest chroniony tylko tokenem, bez logowania.
+- Google usypia skrypt, więc pierwsze zapytanie po dłuższej przerwie może trwać kilka sekund. To normalne.
+- Skrypt wybiera wiersz tylko po miesiącu. Dlatego aplikacja porównuje `Ustawienia!B5` z bieżącym rokiem i prosi o [przejście na nowy rok](#przejście-na-nowy-rok).
 
 ## Licencja
 
-MIT - zob. [LICENSE](LICENSE)
+MIT, zobacz [LICENSE](LICENSE).
