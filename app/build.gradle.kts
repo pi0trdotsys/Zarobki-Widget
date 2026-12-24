@@ -12,8 +12,8 @@ android {
         applicationId = "com.piotr.zarobki"
         minSdk = 26
         targetSdk = 36
-        versionCode = 6
-        versionName = "1.7"
+        versionCode = 7
+        versionName = "1.8"
     }
 
     buildTypes {
@@ -37,6 +37,7 @@ android {
 }
 
 dependencies {
+    implementation("androidx.core:core-splashscreen:1.2.0")
     implementation("androidx.core:core-ktx:1.13.1")
     implementation("androidx.glance:glance-appwidget:1.1.0")
     implementation("androidx.glance:glance-material3:1.1.0")
