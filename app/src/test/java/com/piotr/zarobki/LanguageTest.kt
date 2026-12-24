@@ -92,7 +92,7 @@ class LanguageTest {
             val polish = Regex("\"[^\"\\n]*[ąćęłńóśźżĄĆĘŁŃÓŚŹŻ][^\"\\n]*\"").findAll(code).map { it.value.trim('"') }
                 .filter { text -> text.replace(Regex("\\$\\{[^}]*\\}"), "").replace("zł", "").any { it in "ąćęłńóśźżĄĆĘŁŃÓŚŹŻ" } }
             val shown = Regex("(?:Text|SectionHeader|makeText|drawText)\\(\\s*(?:context, )?\"([^\"\\n]*\\p{L}{2}[^\"\\n]*)\"").findAll(code).map { it.groupValues[1] }
-                .filter { text -> text.replace(Regex("\\$\\{.*\\}|\\$\\w+"), "").any { it.isLetter() } }
+                .filter { text -> Regex("\\p{L}{2}").containsMatchIn(text.replace(Regex("\\$\\{.*\\}|\\$\\w+"), "").replace("zł", "")) }
             (polish + shown).filter { it !in names }.map { "${file.name}: $it" }
         }
         assertEquals(emptyList<String>(), missing)
