@@ -221,7 +221,7 @@ fun ZarobkiApp() {
             Spacer(Modifier.height(16.dp))
             Text(
                 tr(
-                    "Po zapisaniu dodaj widget na ekranie glownym (przytrzymaj pusty obszar ekranu → Widzety).",
+                    "Po zapisaniu dodaj widżet na ekranie głównym (przytrzymaj pusty obszar ekranu → Widżety).",
                     "After saving, add the widget to the home screen (hold an empty spot on it → Widgets)."
                 ),
                 fontSize = 12.sp,
