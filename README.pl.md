@@ -14,6 +14,7 @@ Widget na ekran główny Androida pokazujący brutto/netto zarobione w bieżący
 - Widget na ekran główny z kwotami brutto i netto za bieżący miesiąc
 - Automatyczne odświeżanie co 30 minut (WorkManager) oraz od razu po dotknięciu widgetu
 - Jedno źródło prawdy: arkusz Google liczy brutto/netto, appka nie duplikuje logiki podatkowej
+- Aktualizacje w aplikacji: wypisuje wszystkie zmiany od zainstalowanej wersji, potem pobiera nową, sprawdza ją i instaluje ([`CHANGELOG.md`](CHANGELOG.md))
 - Ekran ustawień (adres Web App i sekretny token) oraz ekran szybkiego wpisu w aplikacji
 - `appsscript/Code.gs` zwraca wiersz bieżącego miesiąca z zakładki **Podsumowanie** jako JSON, chroniony tokenem w URL
 
