@@ -14,6 +14,7 @@ An Android home-screen widget that shows the gross/net amount earned in the curr
 - Home-screen widget with gross and net earnings for the current month
 - Refreshes automatically every 30 minutes (WorkManager) and immediately when you tap it
 - Single source of truth: the Google Sheet does all the gross/net calculations, no tax logic is duplicated in the app
+- In-app updates: the app lists every change since the installed version, then downloads, verifies and installs the new one ([`CHANGELOG.md`](CHANGELOG.md))
 - Settings screen for the Web App URL and secret token; quick-entry screen included in the app
 - `appsscript/Code.gs` exposes the current month's row of the **Podsumowanie** (summary) sheet as JSON, protected by a token in the URL
 

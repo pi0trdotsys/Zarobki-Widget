@@ -36,6 +36,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
+import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.darkColorScheme
 import androidx.compose.material3.dynamicDarkColorScheme
@@ -62,6 +63,10 @@ import androidx.core.content.FileProvider
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
+import com.piotr.zarobki.update.AppUpdater
+import com.piotr.zarobki.update.UpdateCard
+import com.piotr.zarobki.update.UpdateHost
+import com.piotr.zarobki.update.UpdateTexts
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
@@ -74,6 +79,7 @@ import java.util.concurrent.TimeUnit
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppUpdater.start(application)
         setContent { ZarobkiApp() }
     }
 }
@@ -89,6 +95,7 @@ fun ZarobkiApp() {
     var token by remember { mutableStateOf("") }
     var selectedTheme by remember { mutableStateOf(ThemeName.TECH_DARK) }
 
+    val updateTexts = remember { UpdateTexts(true) }
     var refreshing by remember { mutableStateOf(false) }
     var status by remember { mutableStateOf("") }
 
@@ -194,7 +201,11 @@ fun ZarobkiApp() {
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            Spacer(Modifier.height(24.dp))
+            Surface(color = MaterialTheme.colorScheme.background) { UpdateCard(texts = updateTexts) }
         }
+        UpdateHost(updateTexts)
     }
 }
 
