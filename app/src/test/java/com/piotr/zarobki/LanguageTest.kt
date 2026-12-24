@@ -75,6 +75,20 @@ class LanguageTest {
     }
 
     @Test
+    fun `errors of the script get their Polish letters`() {
+        AppLanguage.polish = true
+        val shown = Regex("error: \"([^\"]+)\"").findAll(script).map { problemText(it.groupValues[1]) }.toSet()
+        assertEquals(
+            setOf(
+                "Nieprawidłowy token", "Nie znaleziono zakładki Podsumowanie/Ustawienia", "Brak zakładki ",
+                "Nieprawidłowa liczba godzin", "Nieprawidłowa data", "Arkusz dotyczy roku ",
+            ),
+            shown
+        )
+        assertEquals("timeout", problemText("timeout"))
+    }
+
+    @Test
     fun `English csv uses commas between columns and points in numbers`() {
         val csv = earningsCsv(AllMonthsData(2026, listOf(MonthData("Styczeń", 168.0, 12345.5, 8901.25), MonthData("A, b", 1.0, 2.0, 3.0))))
         assertEquals(

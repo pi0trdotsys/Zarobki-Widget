@@ -11,6 +11,9 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - Aplikacja i widget mówią też po angielsku. Język jest taki jak w telefonie, a w sekcji „Język” na ekranie ustawień możesz wybrać inny. Adres, token i dane na widgecie zostają bez zmian.
 
 ### Poprawki
+- Po zmianie języka w ustawieniach telefonu widget od razu mówi nowym językiem, także przy zamkniętej aplikacji.
+- Widget 2×1 pokazuje całą kwotę netto. Wcześniej na części telefonów jej koniec zastępował wielokropek.
+- Komunikaty o błędach i eksport do PDF mają polskie litery.
 - W jasnym motywie Arctic godzina i bateria u góry ekranu są czytelne.
 - W ciemnych motywach napis na przycisku **Sprawdź aktualizacje** ma kolor motywu. Wcześniej był fioletowy.
 
@@ -20,6 +23,8 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - Animated start screen: a ring fills up and a flash of lightning strikes its centre. The NullPointer Studio logo is at the bottom (Android 12 and newer).
 - The studio mark is at the bottom of the settings screen.
 - Once a day the app checks in the background for a new version and sends a notification with the list of changes and an “Update” button. The switch is in the “Updates” section.
+- After you change the language in the phone's settings, the widget speaks the new one right away, also when the app is closed.
+- The 2×1 widget shows the whole net amount. On some phones its end used to be replaced with an ellipsis.
 - In the light Arctic theme, the clock and the battery at the top of the screen are readable.
 - In dark themes, the text of the **Check for updates** button has the colour of the theme. It used to be purple.
 

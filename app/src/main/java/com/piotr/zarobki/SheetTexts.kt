@@ -46,9 +46,17 @@ fun monthName(month: String): String {
     return MONTHS.entries.find { it.key.equals(month.trim(), ignoreCase = true) }?.value ?: month
 }
 
+/** Code.gs pisze bez polskich liter, a wdrożony skrypt zostaje u użytkownika, więc litery dodajemy przy pokazywaniu. */
+private val SCRIPT_LETTERS = mapOf(
+    "Nieprawidlow" to "Nieprawidłow", "Brak zakladki" to "Brak zakładki", "Nie znaleziono zakladki" to "Nie znaleziono zakładki",
+)
+
 /** Zapisany komunikat w języku aplikacji. Nieznany, na przykład z Androida, zostaje bez zmian. */
 fun problemText(message: String): String {
-    if (AppLanguage.polish) return message
+    if (AppLanguage.polish) {
+        val (plain, polish) = SCRIPT_LETTERS.entries.find { message.startsWith(it.key) } ?: return message
+        return polish + message.removePrefix(plain)
+    }
     PROBLEMS_EN[message]?.let { return it }
     val (start, english) = PROBLEM_STARTS_EN.entries.find { message.startsWith(it.key) } ?: return message
     return english + message.removePrefix(start)
