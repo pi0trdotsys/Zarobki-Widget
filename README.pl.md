@@ -65,7 +65,7 @@ Plik APK jest podpisany kluczem debug. To wystarczy na własny telefon, ale nie 
 
 ### Aktualizacja
 
-Aplikacja szuka nowej wersji po otwarciu, najwyżej co 6 godzin. Przed aktualizacją wypisuje wszystkie zmiany od Twojej wersji, także z pominiętych wydań. Potem pobiera plik APK, sprawdza jego sumę SHA-256, nazwę pakietu, wersję i podpis i oddaje go Androidowi. Za pierwszym razem Android zapyta, czy Zarobki Widget może instalować aplikacje. Ustawienia zostają, a po aktualizacji aplikacja raz pokazuje, co nowego. Możesz też sprawdzić to samodzielnie na dole ekranu ustawień, gdzie zostaje historia zmian.
+Aplikacja szuka nowej wersji po otwarciu, najwyżej co 6 godzin. Raz na dobę sprawdza też w tle, także gdy nikt jej nie otwiera, i wysyła jedno powiadomienie na wersję: z listą zmian i przyciskiem **Zaktualizuj**. Powiadomienia wyłączysz przełącznikiem w sekcji **Aktualizacje**. Przed aktualizacją wypisuje wszystkie zmiany od Twojej wersji, także z pominiętych wydań. Potem pobiera plik APK, sprawdza jego sumę SHA-256, nazwę pakietu, wersję i podpis i oddaje go Androidowi. Za pierwszym razem Android zapyta, czy Zarobki Widget może instalować aplikacje. Ustawienia zostają, a po aktualizacji aplikacja raz pokazuje, co nowego. Możesz też sprawdzić to samodzielnie na dole ekranu ustawień, gdzie zostaje historia zmian.
 
 Wersje starsze niż 1.7 nie umieją się aktualizować. Zainstaluj raz nowy plik APK na starą aplikację.
 

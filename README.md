@@ -65,7 +65,7 @@ The APK is signed with a debug key. That is enough for your own phone, but not f
 
 ### Update
 
-The app looks for a new version when you open it, at most every 6 hours. Before the update it lists every change since your version, including the versions you skipped. Then it downloads the APK, checks its SHA-256, package name, version and signature, and hands it to Android. The first time, Android asks whether Zarobki Widget may install apps. Your settings stay, and after the update the app shows once what is new. You can also check yourself at the bottom of the settings screen, where the history of changes is kept.
+The app looks for a new version when you open it, at most every 6 hours. About once a day it also checks in the background, even if you never open it, and sends one notification per version, with the list of changes and an **Update** button. A switch in the **Updates** section turns the notifications off. Before the update it lists every change since your version, including the versions you skipped. Then it downloads the APK, checks its SHA-256, package name, version and signature, and hands it to Android. The first time, Android asks whether Zarobki Widget may install apps. Your settings stay, and after the update the app shows once what is new. You can also check yourself at the bottom of the settings screen, where the history of changes is kept.
 
 Versions older than 1.7 can't update themselves. Install the new APK over the old one once.
 
