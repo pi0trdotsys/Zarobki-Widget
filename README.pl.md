@@ -157,7 +157,7 @@ Testy:
 
 Aktywny. Znane ograniczenia:
 
-- Lista zmian pokazywana przed aktualizacją jest po polsku.
+- Lista zmian pokazywana przed aktualizacją do wersji 1.7 jest tylko po polsku.
 - Adres skryptu jest chroniony tylko tokenem, bez logowania.
 - Google usypia skrypt, więc pierwsze zapytanie po dłuższej przerwie może trwać kilka sekund. To normalne.
 - Skrypt wybiera wiersz tylko po miesiącu. Dlatego aplikacja porównuje `Ustawienia!B5` z bieżącym rokiem i prosi o [przejście na nowy rok](#przejście-na-nowy-rok).

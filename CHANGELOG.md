@@ -14,6 +14,15 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - W jasnym motywie Arctic godzina i bateria u góry ekranu są czytelne.
 - W ciemnych motywach napis na przycisku **Sprawdź aktualizacje** ma kolor motywu. Wcześniej był fioletowy.
 
+### English
+
+- The app and the widget now speak English too. The language follows the phone, and you can pick another one in the “Language” section on the settings screen. The address, the token and the data on the widget stay as they were.
+- Animated start screen: a ring fills up and a flash of lightning strikes its centre. The NullPointer Studio logo is at the bottom (Android 12 and newer).
+- The studio mark is at the bottom of the settings screen.
+- Once a day the app checks in the background for a new version and sends a notification with the list of changes and an “Update” button. The switch is in the “Updates” section.
+- In the light Arctic theme, the clock and the battery at the top of the screen are readable.
+- In dark themes, the text of the **Check for updates** button has the colour of the theme. It used to be purple.
+
 ## 1.7
 
 ### Nowy rok
