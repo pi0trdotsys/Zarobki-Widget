@@ -19,6 +19,20 @@ You keep your working hours in a Google spreadsheet, and the spreadsheet calcula
 
 "Zarobki" is Polish for "earnings". The spreadsheet itself is not in this repository: you need your own, with the [layout described below](#spreadsheet-layout).
 
+## Screenshots
+
+The widget in three sizes, 2×1, 3×1 and 4×2:
+
+<img src="docs/screenshots/en/widget-2x1.png" width="200" alt="The smallest widget: December, gross 6,384 zł and net 5,013 zł, with the + button"> <img src="docs/screenshots/en/widget-3x1.png" width="300" alt="The wide, low widget with the full month name">
+
+<img src="docs/screenshots/en/widget-4x2.png" width="400" alt="The largest widget with exact amounts and the time of the last update">
+
+| Adding hours | Settings | The Arctic theme |
+|---|---|---|
+| <img src="docs/screenshots/en/hours.png" width="240" alt="The small window for adding hours for today or yesterday, opened with the + button"> | <img src="docs/screenshots/en/app-tech-dark.png" width="240" alt="Settings screen in the dark theme: the choice of themes, the address of the script and the current month"> | <img src="docs/screenshots/en/app-arctic.png" width="240" alt="The same screen in the light Arctic theme"> |
+
+The amounts, the address and the token are made up.
+
 ## Features
 
 - **Gross and net at a glance:** the current month on the home screen, from a small 2×1 widget up.
@@ -143,7 +157,8 @@ The script was written for a file called `Godziny_pracy_2026.xlsx`. Rates, taxes
 | `app/src/main/java/com/piotr/zarobki/` | the widget, the settings screen, the hours window and the connection to the script |
 | `app/src/main/java/com/piotr/zarobki/update/` | updates from inside the app |
 | `appsscript/Code.gs` | the script for Google Sheets |
-| [`CHANGELOG.md`](CHANGELOG.md) | changes in every version, in Polish; the app shows the same text before and after an update |
+| `docs/screenshots/` | the pictures shown above, in English (`en`) and in Polish (`pl`) |
+| [`CHANGELOG.md`](CHANGELOG.md) | changes in every version, in Polish and since 1.8 also in English; the app shows the same text before and after an update |
 
 Tests:
 

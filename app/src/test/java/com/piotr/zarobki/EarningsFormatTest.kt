@@ -44,7 +44,7 @@ class EarningsFormatTest {
 
     @Test
     fun `error is described`() {
-        assertEquals("Błąd: Nieprawidlowy token", describe(FetchResult.Error("Nieprawidlowy token"), newYear))
+        assertEquals("Błąd: Nieprawidłowy token", describe(FetchResult.Error("Nieprawidlowy token"), newYear))
     }
 
     @Test

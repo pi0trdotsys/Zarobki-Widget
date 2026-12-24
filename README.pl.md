@@ -19,6 +19,20 @@ Godziny pracy zapisujesz w arkuszu Google, a arkusz liczy wypłatę. Ten widget 
 
 Samego arkusza nie ma w tym repozytorium: potrzebujesz własnego, o [układzie opisanym niżej](#układ-arkusza).
 
+## Zrzuty ekranu
+
+Widget w trzech rozmiarach, 2×1, 3×1 i 4×2:
+
+<img src="docs/screenshots/pl/widget-2x1.png" width="200" alt="Najmniejszy widget: grudzień, brutto 6384 zł i netto 5013 zł, z przyciskiem +"> <img src="docs/screenshots/pl/widget-3x1.png" width="300" alt="Szeroki, niski widget z pełną nazwą miesiąca">
+
+<img src="docs/screenshots/pl/widget-4x2.png" width="400" alt="Największy widget z dokładnymi kwotami i godziną ostatniej aktualizacji">
+
+| Dopisywanie godzin | Ustawienia | Motyw Arctic |
+|---|---|---|
+| <img src="docs/screenshots/pl/hours.png" width="240" alt="Małe okno dopisywania godzin na dziś albo wczoraj, otwierane przyciskiem +"> | <img src="docs/screenshots/pl/app-tech-dark.png" width="240" alt="Ekran ustawień w ciemnym motywie: wybór motywu, adres skryptu i bieżący miesiąc"> | <img src="docs/screenshots/pl/app-arctic.png" width="240" alt="Ten sam ekran w jasnym motywie Arctic"> |
+
+Kwoty, adres i token są zmyślone.
+
 ## Funkcje
 
 - **Brutto i netto od razu widoczne:** bieżący miesiąc na ekranie głównym, już w małym widgecie 2×1.
@@ -143,6 +157,7 @@ Skrypt powstał dla pliku `Godziny_pracy_2026.xlsx`. Stawki, podatki i cała res
 | `app/src/main/java/com/piotr/zarobki/` | widget, ekran ustawień, okno godzin i połączenie ze skryptem |
 | `app/src/main/java/com/piotr/zarobki/update/` | aktualizacje z wnętrza aplikacji |
 | `appsscript/Code.gs` | skrypt do Arkuszy Google |
+| `docs/screenshots/` | obrazy pokazane wyżej, po angielsku (`en`) i po polsku (`pl`) |
 | [`CHANGELOG.md`](CHANGELOG.md) | zmiany w każdej wersji; ten sam tekst aplikacja pokazuje przed aktualizacją i po niej |
 
 Testy:

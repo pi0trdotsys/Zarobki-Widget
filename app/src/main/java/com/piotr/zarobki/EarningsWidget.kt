@@ -74,8 +74,9 @@ class EarningsWidget : GlanceAppWidget() {
     companion object {
         private val SMALL = DpSize(110.dp, 40.dp)
         private val SMALL_TALL = DpSize(110.dp, 64.dp)
-        private val MEDIUM = DpSize(180.dp, 40.dp)
-        private val LARGE = DpSize(180.dp, 110.dp)
+        // Szerokości, od których obie kwoty mieszczą się obok przycisku +. Pole 2×1 ma na wielu telefonach ok. 180 dp.
+        private val MEDIUM = DpSize(220.dp, 40.dp)
+        private val LARGE = DpSize(210.dp, 110.dp)
     }
 
     override val sizeMode = SizeMode.Responsive(setOf(SMALL, SMALL_TALL, MEDIUM, LARGE))
@@ -110,7 +111,7 @@ class EarningsWidget : GlanceAppWidget() {
     private fun Content(prefs: Preferences, c: WidgetColors) {
         val size = LocalSize.current
         when {
-            size.width < 180.dp -> CompactContent(prefs, c)
+            size.width < LARGE.width -> CompactContent(prefs, c)
             size.height < 90.dp -> MediumContent(prefs, c)
             else -> FullContent(prefs, c)
         }

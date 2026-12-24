@@ -316,7 +316,7 @@ private fun ExportSection(url: String, token: String) {
 
     if (url.isBlank()) {
         Text(
-            tr("Skonfiguruj adres URL powyzej, zeby eksportowac dane", "Enter the URL above to export data"),
+            tr("Skonfiguruj adres URL powyżej, żeby eksportować dane", "Enter the URL above to export data"),
             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp
         )
         return
@@ -365,7 +365,7 @@ private fun ExportSection(url: String, token: String) {
 
     exported?.let {
         val text = when (it) {
-            is FetchAllResult.Error -> tr("Blad: ", "Error: ") + problemText(it.message)
+            is FetchAllResult.Error -> tr("Błąd: ", "Error: ") + problemText(it.message)
             is FetchAllResult.Success -> tr("Gotowe", "Done")
         }
         Spacer(Modifier.height(8.dp))
@@ -420,7 +420,7 @@ private fun buildPdf(context: Context, data: AllMonthsData): File {
 
     val cols = floatArrayOf(40f, 180f, 280f, 400f, 500f)
     val headers = arrayOf(
-        tr("Lp.", "No."), tr("Miesiac", "Month"), tr("Godziny", "Hours"),
+        tr("Lp.", "No."), tr("Miesiąc", "Month"), tr("Godziny", "Hours"),
         tr("Brutto (PLN)", "Gross (PLN)"), tr("Netto (PLN)", "Net (PLN)")
     )
     headers.forEachIndexed { i, h -> canvas.drawText(h, cols[i], y, headerPaint) }
@@ -462,7 +462,7 @@ private fun shareFile(context: Context, file: File, mime: String) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-    context.startActivity(Intent.createChooser(intent, tr("Udostepnij plik", "Share the file")).apply {
+    context.startActivity(Intent.createChooser(intent, tr("Udostępnij plik", "Share the file")).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     })
 }
