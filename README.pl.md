@@ -17,7 +17,7 @@
 
 Godziny pracy zapisujesz w arkuszu Google, a arkusz liczy wypłatę. Ten widget pokazuje wynik z bieżącego miesiąca na ekranie głównym i pozwala dopisać godziny bez otwierania arkusza. Aplikacja nie ma własnych reguł podatkowych, więc zawsze pokazuje te same kwoty co arkusz.
 
-Aplikacja jest po polsku. Samego arkusza nie ma w tym repozytorium: potrzebujesz własnego, o [układzie opisanym niżej](#układ-arkusza).
+Samego arkusza nie ma w tym repozytorium: potrzebujesz własnego, o [układzie opisanym niżej](#układ-arkusza).
 
 ## Funkcje
 
@@ -27,7 +27,8 @@ Aplikacja jest po polsku. Samego arkusza nie ma w tym repozytorium: potrzebujesz
 - **Brak sieci nie przeszkadza:** ostatnie kwoty zostają na widgecie do następnego udanego odświeżenia.
 - **Jedno źródło prawdy:** wszystkie obliczenia zostają w Twoim arkuszu.
 - **Osiem motywów:** dla aplikacji i widgetu, w tym Material You, który bierze kolory z tapety (Android 12 lub nowszy).
-- **Eksport całego roku:** CSV albo PDF, wysłany tam, gdzie wybierzesz. CSV otwiera się poprawnie w polskim Excelu i w Arkuszach Google.
+- **Eksport całego roku:** CSV albo PDF, wysłany tam, gdzie wybierzesz. CSV otwiera się poprawnie w polskim Excelu i w Arkuszach Google, a gdy aplikacja jest po angielsku, ma przecinki między kolumnami i kropki w liczbach.
+- **Po polsku i po angielsku:** aplikacja i widget mówią językiem telefonu albo tym, który wybierzesz w aplikacji.
 - **Gotowy na nowy rok:** gdy arkusz jest z innego roku, aplikacja o tym mówi, zamiast pokazywać stare kwoty jako bieżące.
 - **Aktualizacje z wnętrza aplikacji:** najpierw widzisz wszystkie zmiany, potem aplikacja pobiera, sprawdza i instaluje nową wersję.
 
@@ -156,7 +157,7 @@ Testy:
 
 Aktywny. Znane ograniczenia:
 
-- Interfejs jest tylko po polsku.
+- Lista zmian pokazywana przed aktualizacją jest po polsku.
 - Adres skryptu jest chroniony tylko tokenem, bez logowania.
 - Google usypia skrypt, więc pierwsze zapytanie po dłuższej przerwie może trwać kilka sekund. To normalne.
 - Skrypt wybiera wiersz tylko po miesiącu. Dlatego aplikacja porównuje `Ustawienia!B5` z bieżącym rokiem i prosi o [przejście na nowy rok](#przejście-na-nowy-rok).

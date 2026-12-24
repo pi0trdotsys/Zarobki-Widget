@@ -48,7 +48,6 @@ import androidx.glance.unit.ColorProvider
 import androidx.work.OneTimeWorkRequestBuilder
 import androidx.work.WorkManager
 import java.text.NumberFormat
-import java.util.Locale
 
 object WidgetKeys {
     val STATUS = stringPreferencesKey("status")
@@ -70,8 +69,6 @@ object WidgetStatus {
     const val OTHER_YEAR = "other_year"
 }
 
-private val PL = Locale.forLanguageTag("pl-PL")
-
 class EarningsWidget : GlanceAppWidget() {
 
     companion object {
@@ -85,6 +82,7 @@ class EarningsWidget : GlanceAppWidget() {
     override val stateDefinition = PreferencesGlanceStateDefinition
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
+        AppLanguage.refresh(context)
         provideContent {
             val prefs = currentState<Preferences>()
             val themeName = ThemeName.fromString(prefs[WidgetKeys.THEME] ?: "TECH_DARK")
@@ -155,9 +153,9 @@ class EarningsWidget : GlanceAppWidget() {
         val month = prefs[WidgetKeys.MONTH] ?: ""
         val year = prefs[WidgetKeys.YEAR] ?: 0
         val base = when {
-            month.isBlank() || prefs[WidgetKeys.STATUS] == WidgetStatus.OTHER_YEAR -> "ZAROBKI"
-            short -> month.take(3).uppercase(PL)
-            else -> "$month $year".uppercase(PL)
+            month.isBlank() || prefs[WidgetKeys.STATUS] == WidgetStatus.OTHER_YEAR -> tr("ZAROBKI", "EARNINGS")
+            short -> monthName(month).take(3).uppercase(AppLanguage.locale)
+            else -> "${monthName(month)} $year".uppercase(AppLanguage.locale)
         }
         return if (prefs[WidgetKeys.REFRESHING] == true) "$base ↻" else base
     }
@@ -165,7 +163,7 @@ class EarningsWidget : GlanceAppWidget() {
     @Composable
     private fun CompactContent(prefs: Preferences, c: WidgetColors) {
         val status = prefs[WidgetKeys.STATUS] ?: "loading"
-        val nf = NumberFormat.getIntegerInstance(PL)
+        val nf = NumberFormat.getIntegerInstance(AppLanguage.locale)
         val roomy = LocalSize.current.height >= 64.dp
         val labelSize = if (roomy) 11.sp else 9.sp
         val valueSize = if (roomy) 15.sp else 10.sp
@@ -177,12 +175,12 @@ class EarningsWidget : GlanceAppWidget() {
                 style = TextStyle(color = c.accentPrimary, fontSize = labelSize, fontWeight = FontWeight.Bold))
             if (roomy) Spacer(GlanceModifier.height(2.dp))
             when (status) {
-                "error" -> Text("Błąd", style = TextStyle(color = c.accentWarn, fontSize = valueSize))
+                "error" -> Text(tr("Błąd", "Error"), style = TextStyle(color = c.accentWarn, fontSize = valueSize))
                 "loading" -> Text("...", style = TextStyle(color = c.textMuted, fontSize = valueSize))
-                WidgetStatus.OTHER_YEAR -> Text("Arkusz z ${prefs[WidgetKeys.YEAR]}", maxLines = 2,
+                WidgetStatus.OTHER_YEAR -> Text(sheetFrom(prefs[WidgetKeys.YEAR] ?: 0), maxLines = 2,
                     style = TextStyle(color = c.accentWarn, fontSize = if (roomy) 13.sp else 10.sp, fontWeight = FontWeight.Bold))
                 else -> {
-                    Text("B ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)}$suffix", maxLines = 1,
+                    Text(tr("B", "G") + " ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)}$suffix", maxLines = 1,
                         style = TextStyle(color = c.textPrimary, fontSize = valueSize, fontWeight = FontWeight.Bold))
                     Text("N ${nf.format(prefs[WidgetKeys.NET] ?: 0.0)}$suffix", maxLines = 1,
                         style = TextStyle(color = c.accentPrimary, fontSize = valueSize, fontWeight = FontWeight.Bold))
@@ -194,20 +192,20 @@ class EarningsWidget : GlanceAppWidget() {
     @Composable
     private fun MediumContent(prefs: Preferences, c: WidgetColors) {
         val status = prefs[WidgetKeys.STATUS] ?: "loading"
-        val nf = NumberFormat.getIntegerInstance(PL)
+        val nf = NumberFormat.getIntegerInstance(AppLanguage.locale)
 
         Shell(c, hPad = 10.dp, vPad = 6.dp, buttonWidth = 32.dp, plusSize = 20.sp) {
             Text(header(prefs, short = false), maxLines = 1,
                 style = TextStyle(color = c.accentPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold))
             Spacer(GlanceModifier.height(2.dp))
             when (status) {
-                "error" -> Text(prefs[WidgetKeys.ERROR_MSG] ?: "Błąd odświeżania", maxLines = 2,
+                "error" -> Text(prefs[WidgetKeys.ERROR_MSG]?.let(::problemText) ?: tr("Błąd odświeżania", "Refresh failed"), maxLines = 2,
                     style = TextStyle(color = c.accentWarn, fontSize = 10.sp))
-                "loading" -> Text("Wczytywanie...", style = TextStyle(color = c.textMuted, fontSize = 10.sp))
-                WidgetStatus.OTHER_YEAR -> Text("Arkusz z ${prefs[WidgetKeys.YEAR]}", maxLines = 1,
+                "loading" -> Text(tr("Wczytywanie...", "Loading..."), style = TextStyle(color = c.textMuted, fontSize = 10.sp))
+                WidgetStatus.OTHER_YEAR -> Text(sheetFrom(prefs[WidgetKeys.YEAR] ?: 0), maxLines = 1,
                     style = TextStyle(color = c.accentWarn, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 else -> Row {
-                    Text("B ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)} zł", maxLines = 1,
+                    Text(tr("B", "G") + " ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)} zł", maxLines = 1,
                         style = TextStyle(color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                     Spacer(GlanceModifier.width(8.dp))
                     Text("N ${nf.format(prefs[WidgetKeys.NET] ?: 0.0)} zł", maxLines = 1,
@@ -222,7 +220,7 @@ class EarningsWidget : GlanceAppWidget() {
         val status = prefs[WidgetKeys.STATUS] ?: "loading"
         val lastSync = prefs[WidgetKeys.LAST_SYNC] ?: ""
         val errorMsg = prefs[WidgetKeys.ERROR_MSG] ?: ""
-        val nf = NumberFormat.getNumberInstance(PL).apply {
+        val nf = NumberFormat.getNumberInstance(AppLanguage.locale).apply {
             minimumFractionDigits = 2; maximumFractionDigits = 2
         }
 
@@ -232,30 +230,30 @@ class EarningsWidget : GlanceAppWidget() {
             Spacer(GlanceModifier.height(6.dp))
 
             when (status) {
-                "error" -> Text(errorMsg.ifBlank { "Błąd odświeżania" }, maxLines = 3,
+                "error" -> Text(problemText(errorMsg).ifBlank { tr("Błąd odświeżania", "Refresh failed") }, maxLines = 3,
                     style = TextStyle(color = c.accentWarn, fontSize = 11.sp))
-                "loading" -> Text("Wczytywanie...", style = TextStyle(color = c.textMuted, fontSize = 11.sp))
+                "loading" -> Text(tr("Wczytywanie...", "Loading..."), style = TextStyle(color = c.textMuted, fontSize = 11.sp))
                 WidgetStatus.OTHER_YEAR -> {
-                    Text("Arkusz z ${prefs[WidgetKeys.YEAR]}", maxLines = 1,
+                    Text(sheetFrom(prefs[WidgetKeys.YEAR] ?: 0), maxLines = 1,
                         style = TextStyle(color = c.accentWarn, fontSize = 15.sp, fontWeight = FontWeight.Bold))
                     Spacer(GlanceModifier.height(2.dp))
-                    Text("Podłącz w aplikacji arkusz na bieżący rok", maxLines = 2,
+                    Text(tr("Podłącz w aplikacji arkusz na bieżący rok", "Connect this year's sheet in the app"), maxLines = 2,
                         style = TextStyle(color = c.textMuted, fontSize = 11.sp))
                 }
                 else -> {
-                    Text("Brutto: ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)} zł", maxLines = 1,
+                    Text(tr("Brutto", "Gross") + ": ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)} zł", maxLines = 1,
                         style = TextStyle(color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold))
                     Spacer(GlanceModifier.height(2.dp))
-                    Text("Netto: ${nf.format(prefs[WidgetKeys.NET] ?: 0.0)} zł", maxLines = 1,
+                    Text(tr("Netto", "Net") + ": ${nf.format(prefs[WidgetKeys.NET] ?: 0.0)} zł", maxLines = 1,
                         style = TextStyle(color = c.accentPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold))
                 }
             }
 
             Spacer(GlanceModifier.height(6.dp))
             val footer = when {
-                errorMsg.isNotBlank() && lastSync.isNotBlank() -> "Dane z $lastSync · dotknij, by ponowić"
-                lastSync.isNotBlank() -> "Aktualizacja: $lastSync"
-                else -> "Dotknij, by odświeżyć"
+                errorMsg.isNotBlank() && lastSync.isNotBlank() -> tr("Dane z $lastSync · dotknij, by ponowić", "Data from $lastSync · tap to retry")
+                lastSync.isNotBlank() -> tr("Aktualizacja: $lastSync", "Updated: $lastSync")
+                else -> tr("Dotknij, by odświeżyć", "Tap to refresh")
             }
             Text(footer, maxLines = 1,
                 style = TextStyle(color = if (errorMsg.isNotBlank()) c.accentWarn else c.textMuted, fontSize = 9.sp))

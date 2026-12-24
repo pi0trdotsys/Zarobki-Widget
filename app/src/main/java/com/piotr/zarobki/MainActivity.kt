@@ -3,6 +3,7 @@ package com.piotr.zarobki
 import android.app.Activity
 import android.content.Context
 import android.content.Intent
+import android.content.res.Configuration
 import android.graphics.Paint
 import android.graphics.pdf.PdfDocument
 import android.os.Build
@@ -56,6 +57,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
@@ -77,15 +79,21 @@ import kotlinx.coroutines.withContext
 import java.io.File
 import java.io.FileOutputStream
 import java.text.NumberFormat
-import java.util.Locale
 import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         showAppSplash()
         super.onCreate(savedInstanceState)
+        AppLanguage.refresh(this)
         AppUpdater.start(application)
         setContent { ZarobkiApp() }
+    }
+
+    /** Język można też zmienić w ustawieniach telefonu, gdy aplikacja jest otwarta. */
+    override fun onConfigurationChanged(newConfig: Configuration) {
+        super.onConfigurationChanged(newConfig)
+        AppLanguage.refresh(this)
     }
 }
 
@@ -100,9 +108,9 @@ fun ZarobkiApp() {
     var token by remember { mutableStateOf("") }
     var selectedTheme by remember { mutableStateOf(ThemeName.TECH_DARK) }
 
-    val updateTexts = remember { UpdateTexts(true) }
+    val updateTexts = remember(AppLanguage.polish) { UpdateTexts(AppLanguage.polish) }
     var refreshing by remember { mutableStateOf(false) }
-    var status by remember { mutableStateOf("") }
+    var result by remember { mutableStateOf<FetchResult?>(null) }
 
     LaunchedEffect(settings) {
         url = settings.webAppUrl
@@ -112,7 +120,7 @@ fun ZarobkiApp() {
 
     suspend fun refreshNow() {
         refreshing = true
-        status = describe(refreshEarnings(context, settingsRepo.current()))
+        result = refreshEarnings(context, settingsRepo.current())
         refreshing = false
     }
 
@@ -125,6 +133,9 @@ fun ZarobkiApp() {
 
     // Od razu po otwarciu widać bieżący miesiąc albo to, że arkusz jest z innego roku.
     LaunchedEffect(Unit) { if (settingsRepo.current().isConfigured) refreshNow() }
+
+    // Widżet ma mówić tym samym językiem, także po zmianie w ustawieniach telefonu.
+    LaunchedEffect(AppLanguage.polish) { updateAllWidgetInstances(context) }
 
     ZarobkiTheme(selectedTheme) {
         Column(
@@ -143,7 +154,7 @@ fun ZarobkiApp() {
             )
 
             Spacer(Modifier.height(20.dp))
-            SectionHeader("Motyw")
+            SectionHeader(tr("Motyw", "Theme"))
             Spacer(Modifier.height(8.dp))
             ThemePicker(selectedTheme) { theme ->
                 selectedTheme = theme
@@ -155,7 +166,7 @@ fun ZarobkiApp() {
             }
 
             Spacer(Modifier.height(24.dp))
-            SectionHeader("Konfiguracja")
+            SectionHeader(tr("Konfiguracja", "Setup"))
             Spacer(Modifier.height(8.dp))
 
             val tfColors = OutlinedTextFieldDefaults.colors(
@@ -170,13 +181,13 @@ fun ZarobkiApp() {
 
             OutlinedTextField(
                 value = url, onValueChange = { url = it },
-                label = { Text("Adres Web App (Apps Script)") },
+                label = { Text(tr("Adres Web App (Apps Script)", "Web app URL (Apps Script)")) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(), colors = tfColors
             )
             Spacer(Modifier.height(8.dp))
             OutlinedTextField(
                 value = token, onValueChange = { token = it },
-                label = { Text("Tajny token") },
+                label = { Text(tr("Tajny token", "Secret token")) },
                 singleLine = true, modifier = Modifier.fillMaxWidth(), colors = tfColors
             )
             Spacer(Modifier.height(12.dp))
@@ -185,7 +196,7 @@ fun ZarobkiApp() {
                     scope.launch {
                         settingsRepo.save(url, token, selectedTheme.name)
                         scheduleRefresh(context)
-                        Toast.makeText(context, "Zapisano", Toast.LENGTH_SHORT).show()
+                        Toast.makeText(context, tr("Zapisano", "Saved"), Toast.LENGTH_SHORT).show()
                         refreshNow()
                     }
                 },
@@ -196,23 +207,31 @@ fun ZarobkiApp() {
                     contentColor = if (selectedTheme == ThemeName.ARCTIC)
                         Color.White else MaterialTheme.colorScheme.background
                 )
-            ) { Text(if (refreshing) "Odświeżam..." else "Zapisz i odśwież") }
-            if (status.isNotBlank()) {
+            ) { Text(if (refreshing) tr("Odświeżam...", "Refreshing...") else tr("Zapisz i odśwież", "Save and refresh")) }
+            result?.let {
                 Spacer(Modifier.height(8.dp))
-                Text(status, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+                Text(describe(it), color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
             }
 
             Spacer(Modifier.height(24.dp))
-            SectionHeader("Eksport danych")
+            SectionHeader(tr("Eksport danych", "Data export"))
             Spacer(Modifier.height(8.dp))
             ExportSection(url, token)
 
             Spacer(Modifier.height(16.dp))
             Text(
-                "Po zapisaniu dodaj widget na ekranie glownym (przytrzymaj pusty obszar ekranu → Widzety).",
+                tr(
+                    "Po zapisaniu dodaj widget na ekranie glownym (przytrzymaj pusty obszar ekranu → Widzety).",
+                    "After saving, add the widget to the home screen (hold an empty spot on it → Widgets)."
+                ),
                 fontSize = 12.sp,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
+
+            Spacer(Modifier.height(24.dp))
+            SectionHeader(tr("Język", "Language"))
+            Spacer(Modifier.height(8.dp))
+            LanguagePicker()
 
             Spacer(Modifier.height(24.dp))
             Surface(color = MaterialTheme.colorScheme.background) { UpdateCard(texts = updateTexts) }
@@ -231,6 +250,21 @@ private fun SectionHeader(text: String) {
         fontWeight = FontWeight.Bold,
         letterSpacing = 1.5.sp
     )
+}
+
+@Composable
+private fun LanguagePicker() {
+    val context = LocalContext.current
+    var chosen by remember(AppLanguage.polish, LocalConfiguration.current) { mutableStateOf(AppLanguage.chosen(context)) }
+    Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+        // Nazwy języków zostają w swoim języku, żeby każdy znalazł swój.
+        listOf(null to tr("Jak w systemie", "Same as phone"), "pl" to "Polski", "en" to "English").forEach { (tag, label) ->
+            Chip(label, selected = chosen == tag, modifier = Modifier.weight(if (tag == null) 1.6f else 1f)) {
+                AppLanguage.choose(context, tag)
+                chosen = tag
+            }
+        }
+    }
 }
 
 @Composable
@@ -278,11 +312,11 @@ private fun ExportSection(url: String, token: String) {
     val context = LocalContext.current
     val scope = rememberCoroutineScope()
     var loading by remember { mutableStateOf(false) }
-    var statusMsg by remember { mutableStateOf("") }
+    var exported by remember { mutableStateOf<FetchAllResult?>(null) }
 
     if (url.isBlank()) {
         Text(
-            "Skonfiguruj adres URL powyzej, zeby eksportowac dane",
+            tr("Skonfiguruj adres URL powyzej, zeby eksportowac dane", "Enter the URL above to export data"),
             color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp
         )
         return
@@ -295,26 +329,26 @@ private fun ExportSection(url: String, token: String) {
         OutlinedButton(
             onClick = {
                 scope.launch {
-                    loading = true; statusMsg = ""
-                    exportData(context, url, token, "csv") { msg -> statusMsg = msg }
+                    loading = true; exported = null
+                    exported = exportData(context, url, token, "csv")
                     loading = false
                 }
             },
             enabled = !loading,
             modifier = Modifier.weight(1f),
-        ) { Text("Eksport CSV") }
+        ) { Text(tr("Eksport CSV", "Export CSV")) }
 
         OutlinedButton(
             onClick = {
                 scope.launch {
-                    loading = true; statusMsg = ""
-                    exportData(context, url, token, "pdf") { msg -> statusMsg = msg }
+                    loading = true; exported = null
+                    exported = exportData(context, url, token, "pdf")
                     loading = false
                 }
             },
             enabled = !loading,
             modifier = Modifier.weight(1f),
-        ) { Text("Eksport PDF") }
+        ) { Text(tr("Eksport PDF", "Export PDF")) }
     }
 
     if (loading) {
@@ -325,36 +359,36 @@ private fun ExportSection(url: String, token: String) {
                 color = MaterialTheme.colorScheme.primary
             )
             Spacer(Modifier.width(8.dp))
-            Text("Pobieranie danych...", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+            Text(tr("Pobieranie danych...", "Downloading data..."), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
         }
     }
 
-    if (statusMsg.isNotBlank()) {
+    exported?.let {
+        val text = when (it) {
+            is FetchAllResult.Error -> tr("Blad: ", "Error: ") + problemText(it.message)
+            is FetchAllResult.Success -> tr("Gotowe", "Done")
+        }
         Spacer(Modifier.height(8.dp))
-        Text(statusMsg, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
+        Text(text, color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 12.sp)
     }
 }
 
 private suspend fun exportData(
-    context: Context, url: String, token: String, format: String,
-    onStatus: (String) -> Unit
-) {
+    context: Context, url: String, token: String, format: String
+): FetchAllResult {
     val result = EarningsRepository().fetchAll(url, token)
-    when (result) {
-        is FetchAllResult.Error -> onStatus("Blad: ${result.message}")
-        is FetchAllResult.Success -> {
-            val file = withContext(Dispatchers.IO) {
-                if (format == "csv") buildCsv(context, result.data)
-                else buildPdf(context, result.data)
-            }
-            shareFile(context, file, if (format == "csv") "text/csv" else "application/pdf")
-            onStatus("Gotowe")
+    if (result is FetchAllResult.Success) {
+        val file = withContext(Dispatchers.IO) {
+            if (format == "csv") buildCsv(context, result.data)
+            else buildPdf(context, result.data)
         }
+        shareFile(context, file, if (format == "csv") "text/csv" else "application/pdf")
     }
+    return result
 }
 
 private fun buildCsv(context: Context, data: AllMonthsData): File =
-    File(context.cacheDir, "zarobki_${data.year}.csv").apply { writeText(earningsCsv(data)) }
+    File(context.cacheDir, tr("zarobki", "earnings") + "_${data.year}.csv").apply { writeText(earningsCsv(data)) }
 
 private fun buildPdf(context: Context, data: AllMonthsData): File {
     val doc = PdfDocument()
@@ -376,16 +410,19 @@ private fun buildPdf(context: Context, data: AllMonthsData): File {
         color = android.graphics.Color.LTGRAY; strokeWidth = 0.5f
     }
 
-    val nf = NumberFormat.getNumberInstance(Locale.forLanguageTag("pl-PL")).apply {
+    val nf = NumberFormat.getNumberInstance(AppLanguage.locale).apply {
         minimumFractionDigits = 2; maximumFractionDigits = 2
     }
 
     var y = 50f
-    canvas.drawText("Zarobki ${data.year}", 40f, y, titlePaint)
+    canvas.drawText(tr("Zarobki", "Earnings") + " ${data.year}", 40f, y, titlePaint)
     y += 30f
 
     val cols = floatArrayOf(40f, 180f, 280f, 400f, 500f)
-    val headers = arrayOf("Lp.", "Miesiac", "Godziny", "Brutto (PLN)", "Netto (PLN)")
+    val headers = arrayOf(
+        tr("Lp.", "No."), tr("Miesiac", "Month"), tr("Godziny", "Hours"),
+        tr("Brutto (PLN)", "Gross (PLN)"), tr("Netto (PLN)", "Net (PLN)")
+    )
     headers.forEachIndexed { i, h -> canvas.drawText(h, cols[i], y, headerPaint) }
     y += 4f
     canvas.drawLine(40f, y, 555f, y, linePaint)
@@ -394,7 +431,7 @@ private fun buildPdf(context: Context, data: AllMonthsData): File {
     var totalH = 0.0; var totalG = 0.0; var totalN = 0.0
     data.months.forEachIndexed { i, m ->
         canvas.drawText("${i + 1}", cols[0], y, cellPaint)
-        canvas.drawText(m.month, cols[1], y, cellPaint)
+        canvas.drawText(monthName(m.month), cols[1], y, cellPaint)
         canvas.drawText(nf.format(m.hours), cols[2], y, cellPaint)
         canvas.drawText(nf.format(m.gross), cols[3], y, cellPaint)
         canvas.drawText(nf.format(m.net), cols[4], y, cellPaint)
@@ -405,13 +442,13 @@ private fun buildPdf(context: Context, data: AllMonthsData): File {
     y += 4f
     canvas.drawLine(40f, y, 555f, y, linePaint)
     y += 16f
-    canvas.drawText("RAZEM", cols[1], y, totalPaint)
+    canvas.drawText(tr("RAZEM", "TOTAL"), cols[1], y, totalPaint)
     canvas.drawText(nf.format(totalH), cols[2], y, totalPaint)
     canvas.drawText(nf.format(totalG), cols[3], y, totalPaint)
     canvas.drawText(nf.format(totalN), cols[4], y, totalPaint)
 
     doc.finishPage(page)
-    val file = File(context.cacheDir, "zarobki_${data.year}.pdf")
+    val file = File(context.cacheDir, tr("zarobki", "earnings") + "_${data.year}.pdf")
     FileOutputStream(file).use { doc.writeTo(it) }
     doc.close()
     return file
@@ -425,7 +462,7 @@ private fun shareFile(context: Context, file: File, mime: String) {
         addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     }
-    context.startActivity(Intent.createChooser(intent, "Udostepnij plik").apply {
+    context.startActivity(Intent.createChooser(intent, tr("Udostepnij plik", "Share the file")).apply {
         addFlags(Intent.FLAG_ACTIVITY_NEW_TASK)
     })
 }

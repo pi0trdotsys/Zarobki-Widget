@@ -51,20 +51,19 @@ import androidx.compose.ui.unit.sp
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 import java.time.format.DateTimeFormatter
-import java.util.Locale
 
 class QuickEntryActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
+        AppLanguage.refresh(this)
         setContent { QuickEntryScreen(onClose = { finish() }) }
     }
 }
 
-private val PL = Locale.forLanguageTag("pl-PL")
 private val QUICK_HOURS = listOf(4.0, 6.0, 8.0, 10.0, 12.0)
 
 private fun formatHours(h: Double): String =
-    if (h % 1.0 == 0.0) h.toInt().toString() else String.format(PL, "%.1f", h)
+    if (h % 1.0 == 0.0) h.toInt().toString() else String.format(AppLanguage.locale, "%.1f", h)
 
 @Composable
 private fun QuickEntryScreen(onClose: () -> Unit) {
@@ -83,7 +82,7 @@ private fun QuickEntryScreen(onClose: () -> Unit) {
         val s = settings ?: return@Box
         ZarobkiTheme(ThemeName.fromString(s.theme)) {
             if (!s.isConfigured) {
-                Sheet { Text("Najpierw skonfiguruj adres URL w aplikacji.", color = MaterialTheme.colorScheme.onSurface) }
+                Sheet { Text(tr("Najpierw skonfiguruj adres URL w aplikacji.", "Set the web app URL in the app first."), color = MaterialTheme.colorScheme.onSurface) }
             } else {
                 QuickEntrySheet(s, onClose)
             }
@@ -116,34 +115,34 @@ private fun QuickEntrySheet(settings: AppSettings, onClose: () -> Unit) {
     var hours by remember { mutableDoubleStateOf(8.0) }
     var sheetHours by remember { mutableStateOf<Double?>(null) }
     var editUrl by remember { mutableStateOf("") }
-    var info by remember { mutableStateOf("Wczytywanie...") }
+    var info by remember { mutableStateOf(tr("Wczytywanie...", "Loading...")) }
     var saving by remember { mutableStateOf(false) }
 
     val date = LocalDate.now().plusDays(dayOffset.toLong())
-    val dateLabel = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", PL))
+    val dateLabel = date.format(DateTimeFormatter.ofPattern("EEEE, d MMMM", AppLanguage.locale))
 
     LaunchedEffect(dayOffset) {
         sheetHours = null
         editUrl = ""
-        info = "Wczytywanie..."
+        info = tr("Wczytywanie...", "Loading...")
         when (val r = repo.fetchDay(settings.webAppUrl, settings.secretToken, date.toString())) {
             is DayResult.Success -> {
                 sheetHours = r.data.hours
                 editUrl = r.data.editUrl
                 if (r.data.hours > 0) hours = r.data.hours
-                info = if (r.data.hours > 0) "W arkuszu: ${formatHours(r.data.hours)} h" else "Brak wpisu"
+                info = if (r.data.hours > 0) tr("W arkuszu: ", "In the sheet: ") + "${formatHours(r.data.hours)} h" else tr("Brak wpisu", "No entry")
             }
-            is DayResult.Error -> info = r.message
+            is DayResult.Error -> info = problemText(r.message)
         }
     }
 
     Sheet {
-        Text("Wpisz godziny", color = colors.onSurface, fontSize = 20.sp, fontWeight = FontWeight.Bold)
+        Text(tr("Wpisz godziny", "Enter hours"), color = colors.onSurface, fontSize = 20.sp, fontWeight = FontWeight.Bold)
         Text(dateLabel, color = colors.onSurfaceVariant, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
 
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-            listOf(0 to "Dziś", -1 to "Wczoraj").forEach { (offset, label) ->
+            listOf(0 to tr("Dziś", "Today"), -1 to tr("Wczoraj", "Yesterday")).forEach { (offset, label) ->
                 Chip(label, selected = dayOffset == offset, modifier = Modifier.weight(1f)) {
                     dayOffset = offset
                 }
@@ -185,7 +184,7 @@ private fun QuickEntrySheet(settings: AppSettings, onClose: () -> Unit) {
                 },
                 enabled = editUrl.isNotBlank(),
                 modifier = Modifier.weight(1f)
-            ) { Text("Otwórz arkusz") }
+            ) { Text(tr("Otwórz arkusz", "Open sheet")) }
 
             Button(
                 onClick = {
@@ -194,12 +193,12 @@ private fun QuickEntrySheet(settings: AppSettings, onClose: () -> Unit) {
                         when (val r = repo.setHours(settings.webAppUrl, settings.secretToken, date.toString(), hours)) {
                             is FetchResult.Success -> {
                                 storeEarnings(context, r.data, settings.theme)
-                                val msg = if (hours > 0) "Zapisano ${formatHours(hours)} h" else "Usunięto wpis"
+                                val msg = if (hours > 0) tr("Zapisano ", "Saved ") + "${formatHours(hours)} h" else tr("Usunięto wpis", "Entry deleted")
                                 Toast.makeText(context, msg, Toast.LENGTH_SHORT).show()
                                 onClose()
                             }
                             is FetchResult.Error -> {
-                                info = r.message
+                                info = problemText(r.message)
                                 saving = false
                             }
                         }
@@ -212,7 +211,7 @@ private fun QuickEntrySheet(settings: AppSettings, onClose: () -> Unit) {
                 if (saving) {
                     CircularProgressIndicator(Modifier.size(18.dp), strokeWidth = 2.dp, color = colors.background)
                 } else {
-                    Text(if (hours > 0) "Zapisz" else "Usuń wpis")
+                    Text(if (hours > 0) tr("Zapisz", "Save") else tr("Usuń wpis", "Delete entry"))
                 }
             }
         }
@@ -220,7 +219,7 @@ private fun QuickEntrySheet(settings: AppSettings, onClose: () -> Unit) {
 }
 
 @Composable
-private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
+internal fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier, onClick: () -> Unit) {
     val colors = MaterialTheme.colorScheme
     val shape = RoundedCornerShape(12.dp)
     Box(
@@ -233,7 +232,7 @@ private fun Chip(label: String, selected: Boolean, modifier: Modifier = Modifier
         contentAlignment = Alignment.Center
     ) {
         Text(
-            label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold,
+            label, fontSize = 14.sp, fontWeight = FontWeight.SemiBold, textAlign = TextAlign.Center,
             color = if (selected) colors.background else colors.onSurface
         )
     }

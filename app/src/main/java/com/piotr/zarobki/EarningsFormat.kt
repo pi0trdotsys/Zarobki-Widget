@@ -1,9 +1,6 @@
 package com.piotr.zarobki
 
 import java.time.LocalDate
-import java.util.Locale
-
-private val PL = Locale.forLanguageTag("pl-PL")
 
 /**
  * „Arkusz z 2026”, gdy arkusz jest z innego roku niż bieżący, inaczej null.
@@ -12,36 +9,44 @@ private val PL = Locale.forLanguageTag("pl-PL")
  * odsyła styczeń 2026. Takich kwot nie pokazujemy jako bieżących. Brak roku (0) niczego nie dowodzi.
  */
 fun otherYearLabel(sheetYear: Int, today: LocalDate = LocalDate.now()): String? =
-    if (sheetYear > 0 && sheetYear != today.year) "Arkusz z $sheetYear" else null
+    if (sheetYear > 0 && sheetYear != today.year) sheetFrom(sheetYear) else null
+
+internal fun sheetFrom(year: Int): String = tr("Arkusz z $year", "Sheet from $year")
 
 /** Jedno zdanie o wyniku odświeżenia, do pokazania w aplikacji. */
 fun describe(result: FetchResult, today: LocalDate = LocalDate.now()): String = when (result) {
-    is FetchResult.Error -> "Błąd: ${result.message}"
+    is FetchResult.Error -> tr("Błąd: ", "Error: ") + problemText(result.message)
     is FetchResult.Success -> with(result.data) {
         otherYearLabel(year, today)
-            ?.let { "$it. Podłącz arkusz na ${today.year}, żeby zobaczyć bieżące kwoty." }
-            ?: "$month $year: brutto ${amount(gross)} zł, netto ${amount(net)} zł"
+            ?.let { "$it. " + tr(
+                "Podłącz arkusz na ${today.year}, żeby zobaczyć bieżące kwoty.",
+                "Connect a sheet for ${today.year} to see current amounts."
+            ) }
+            ?: "${monthName(month)} $year: " + tr("brutto", "gross") + " ${amount(gross)} zł, " + tr("netto", "net") + " ${amount(net)} zł"
     }
 }
 
-private fun amount(value: Double): String = String.format(PL, "%.2f", value)
+private fun amount(value: Double): String = String.format(AppLanguage.locale, "%.2f", value)
 
 /**
  * CSV dla polskiego Excela i Arkuszy Google: średnik rozdziela kolumny, bo przecinek jest w liczbach,
- * a znacznik BOM na początku pozwala Excelowi odczytać polskie litery.
+ * a znacznik BOM na początku pozwala Excelowi odczytać polskie litery. Po angielsku kolumny dzieli przecinek, a liczby kropka.
  */
 fun earningsCsv(data: AllMonthsData): String {
-    val rows = data.months.map { listOf(it.month, amount(it.hours), amount(it.gross), amount(it.net)) }
+    val separator = tr(";", ",")
+    val rows = data.months.map { listOf(monthName(it.month), amount(it.hours), amount(it.gross), amount(it.net)) }
     val total = listOf(
-        "RAZEM",
+        tr("RAZEM", "TOTAL"),
         amount(data.months.sumOf { it.hours }),
         amount(data.months.sumOf { it.gross }),
         amount(data.months.sumOf { it.net }),
     )
-    val header = listOf("Miesiąc", "Godziny", "Brutto (PLN)", "Netto (PLN)")
+    val header = listOf(
+        tr("Miesiąc", "Month"), tr("Godziny", "Hours"), tr("Brutto (PLN)", "Gross (PLN)"), tr("Netto (PLN)", "Net (PLN)")
+    )
     return (listOf(header) + rows + listOf(total))
-        .joinToString("\r\n", prefix = "\uFEFF", postfix = "\r\n") { row -> row.joinToString(";", transform = ::csvCell) }
+        .joinToString("\r\n", prefix = "\uFEFF", postfix = "\r\n") { row -> row.joinToString(separator) { csvCell(it, separator) } }
 }
 
-private fun csvCell(text: String): String =
-    if (text.any { it in ";\"\r\n" }) "\"" + text.replace("\"", "\"\"") + "\"" else text
+private fun csvCell(text: String, separator: String): String =
+    if (text.any { it in "$separator\"\r\n" }) "\"" + text.replace("\"", "\"\"") + "\"" else text
