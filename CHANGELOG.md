@@ -13,7 +13,7 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 ### Poprawki
 - Po zmianie języka w ustawieniach telefonu widget od razu mówi nowym językiem, także przy zamkniętej aplikacji.
 - Widget 2×1 pokazuje całą kwotę netto. Wcześniej na części telefonów jej koniec zastępował wielokropek.
-- Komunikaty o błędach i eksport do PDF mają polskie litery.
+- Podpowiedź o dodawaniu widgetu, komunikaty o błędach i eksport do PDF mają polskie litery.
 - W jasnym motywie Arctic godzina i bateria u góry ekranu są czytelne.
 - W ciemnych motywach napis na przycisku **Sprawdź aktualizacje** ma kolor motywu. Wcześniej był fioletowy.
 
@@ -25,6 +25,7 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 - Once a day the app checks in the background for a new version and sends a notification with the list of changes and an “Update” button. The switch is in the “Updates” section.
 - After you change the language in the phone's settings, the widget speaks the new one right away, also when the app is closed.
 - The 2×1 widget shows the whole net amount. On some phones its end used to be replaced with an ellipsis.
+- In Polish, the hint about adding the widget, the error messages and the PDF export now have Polish letters.
 - In the light Arctic theme, the clock and the battery at the top of the screen are readable.
 - In dark themes, the text of the **Check for updates** button has the colour of the theme. It used to be purple.
 
