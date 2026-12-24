@@ -10,6 +10,7 @@ Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 
 ### Poprawki
 - W jasnym motywie Arctic godzina i bateria u góry ekranu są czytelne.
+- W ciemnych motywach napis na przycisku **Sprawdź aktualizacje** ma kolor motywu. Wcześniej był fioletowy.
 
 ## 1.7
 

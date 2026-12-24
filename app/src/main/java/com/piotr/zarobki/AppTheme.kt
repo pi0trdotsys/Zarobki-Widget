@@ -24,7 +24,7 @@ fun ZarobkiTheme(theme: ThemeName, content: @Composable () -> Unit) {
             background = ac.background, surface = ac.surface,
             onBackground = ac.onSurface, onSurface = ac.onSurface,
             onSurfaceVariant = ac.onSurfaceVariant,
-            primary = ac.primary, tertiary = ac.tertiary,
+            primary = ac.primary, onPrimary = ac.background, tertiary = ac.tertiary,
         )
     }
     MaterialTheme(colorScheme = scheme, content = content)
