@@ -59,9 +59,17 @@ Note: if you ever change the deployment (e.g. update the code), use **Manage dep
 
 ### 4. Configure the app and add the widget
 
-1. After installing, open the **Zarobki Widget** app - paste the **Web App URL** and the **Secret token** from step 2, then save.
+1. After installing, open the **Zarobki Widget** app - paste the **Web App URL** and the **Secret token** from step 2, then tap **Zapisz i odśwież** (save and refresh). The current month appears under the button.
 2. Long-press an empty area of the home screen → **Widgets** → find **Zarobki Widget** → drag it to the home screen.
 3. The widget refreshes automatically every 30 minutes (WorkManager) and right away when you tap it.
+
+### 5. Switch to a new year
+
+One spreadsheet covers one year. From January 1 the app and the widget show **Arkusz z 2026** (sheet from 2026) instead of last year's amounts until you switch:
+
+1. In Google Sheets choose **File → Make a copy** to keep the past year.
+2. In the connected spreadsheet clear the hours in every month and enter the new year in `Ustawienia!B5`.
+3. In the app tap **Zapisz i odśwież**. The URL and the token stay the same.
 
 ## How it works
 
@@ -74,7 +82,7 @@ Note: if you ever change the deployment (e.g. update the code), use **Manage dep
 
 - The Web App address is protected only by a token in the URL, not by real authentication - do not share it with anyone.
 - Google Web Apps sometimes "go to sleep" and the first request after a longer break can be slower (a few seconds) - this is normal.
-- The year in the spreadsheet (`Ustawienia!B5`) must be set to the current one, otherwise the year label in the widget will be out of date (the month data is still calculated from the current date of the phone/Google server, not from that field).
+- The script picks the row by month only, so a spreadsheet from another year returns that year's amounts. The app compares `Ustawienia!B5` with the current year and shows **Arkusz z 2026** instead of them - see [Switch to a new year](#5-switch-to-a-new-year).
 
 ## Project status
 

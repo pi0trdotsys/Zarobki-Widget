@@ -89,11 +89,23 @@ fun ZarobkiApp() {
     var token by remember { mutableStateOf("") }
     var selectedTheme by remember { mutableStateOf(ThemeName.TECH_DARK) }
 
+    var refreshing by remember { mutableStateOf(false) }
+    var status by remember { mutableStateOf("") }
+
     LaunchedEffect(settings) {
         url = settings.webAppUrl
         token = settings.secretToken
         selectedTheme = ThemeName.fromString(settings.theme)
     }
+
+    suspend fun refreshNow() {
+        refreshing = true
+        status = describe(refreshEarnings(context, settingsRepo.current()))
+        refreshing = false
+    }
+
+    // Od razu po otwarciu widać bieżący miesiąc albo to, że arkusz jest z innego roku.
+    LaunchedEffect(Unit) { if (settingsRepo.current().isConfigured) refreshNow() }
 
     ZarobkiTheme(selectedTheme) {
         Column(
@@ -118,6 +130,7 @@ fun ZarobkiApp() {
                 selectedTheme = theme
                 scope.launch {
                     settingsRepo.save(url, token, theme.name)
+                    updateWidgets(context) { this[WidgetKeys.THEME] = theme.name }
                     scheduleRefresh(context)
                 }
             }
@@ -154,15 +167,21 @@ fun ZarobkiApp() {
                         settingsRepo.save(url, token, selectedTheme.name)
                         scheduleRefresh(context)
                         Toast.makeText(context, "Zapisano", Toast.LENGTH_SHORT).show()
+                        refreshNow()
                     }
                 },
+                enabled = !refreshing,
                 modifier = Modifier.fillMaxWidth(),
                 colors = ButtonDefaults.buttonColors(
                     containerColor = MaterialTheme.colorScheme.primary,
                     contentColor = if (selectedTheme == ThemeName.ARCTIC)
                         Color.White else MaterialTheme.colorScheme.background
                 )
-            ) { Text("Zapisz i odswiez") }
+            ) { Text(if (refreshing) "Odświeżam..." else "Zapisz i odśwież") }
+            if (status.isNotBlank()) {
+                Spacer(Modifier.height(8.dp))
+                Text(status, color = MaterialTheme.colorScheme.onSurface, fontSize = 13.sp)
+            }
 
             Spacer(Modifier.height(24.dp))
             SectionHeader("Eksport danych")
@@ -310,23 +329,8 @@ private suspend fun exportData(
     }
 }
 
-private fun buildCsv(context: Context, data: AllMonthsData): File {
-    val nf = NumberFormat.getNumberInstance(Locale.forLanguageTag("pl-PL")).apply {
-        minimumFractionDigits = 2; maximumFractionDigits = 2
-    }
-    val sb = StringBuilder()
-    sb.appendLine("Miesiac,Godziny,Brutto (PLN),Netto (PLN)")
-    var totalH = 0.0; var totalG = 0.0; var totalN = 0.0
-    data.months.forEach { m ->
-        sb.appendLine("${m.month},${nf.format(m.hours)},${nf.format(m.gross)},${nf.format(m.net)}")
-        totalH += m.hours; totalG += m.gross; totalN += m.net
-    }
-    sb.appendLine("RAZEM,${nf.format(totalH)},${nf.format(totalG)},${nf.format(totalN)}")
-
-    val file = File(context.cacheDir, "zarobki_${data.year}.csv")
-    file.writeText(sb.toString())
-    return file
-}
+private fun buildCsv(context: Context, data: AllMonthsData): File =
+    File(context.cacheDir, "zarobki_${data.year}.csv").apply { writeText(earningsCsv(data)) }
 
 private fun buildPdf(context: Context, data: AllMonthsData): File {
     val doc = PdfDocument()

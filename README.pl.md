@@ -59,9 +59,17 @@ Uwaga: jeśli kiedykolwiek zmienisz wdrożenie (np. zaktualizujesz kod), zrób *
 
 ### 4. Skonfiguruj aplikację i dodaj widget
 
-1. Po zainstalowaniu otwórz appkę **Zarobki Widget** - wklej **Web App URL** oraz **Secret token** z kroku 2, zapisz.
+1. Po zainstalowaniu otwórz appkę **Zarobki Widget** - wklej **Web App URL** oraz **Secret token** z kroku 2, dotknij **Zapisz i odśwież**. Pod przyciskiem pojawi się bieżący miesiąc.
 2. Przytrzymaj pusty obszar ekranu głównego → **Widżety** → znajdź **Zarobki Widget** → przeciągnij na pulpit.
 3. Widget odświeża się automatycznie co 30 minut (WorkManager) oraz od razu po dotknięciu go palcem.
+
+### 5. Przejście na nowy rok
+
+Jeden arkusz to jeden rok. Od 1 stycznia aplikacja i widget pokazują **Arkusz z 2026** zamiast zeszłorocznych kwot, dopóki nie przejdziesz na nowy rok:
+
+1. W Arkuszach Google wybierz **Plik → Utwórz kopię**, żeby zachować poprzedni rok.
+2. W podłączonym arkuszu wyczyść godziny we wszystkich miesiącach i wpisz nowy rok w `Ustawienia!B5`.
+3. W aplikacji dotknij **Zapisz i odśwież**. Adres i token zostają te same.
 
 ## Jak to działa
 
@@ -74,7 +82,7 @@ Uwaga: jeśli kiedykolwiek zmienisz wdrożenie (np. zaktualizujesz kod), zrób *
 
 - Adres Web App jest chroniony tylko tokenem w URL, nie prawdziwym uwierzytelnianiem - nie udostępniaj go nikomu.
 - Web Apps Google czasem "usypiają" i pierwsze odpytanie po dłuższej przerwie bywa wolniejsze (kilka sekund) - to normalne.
-- Rok w arkuszu (`Ustawienia!B5`) musi być ustawiony na bieżący, inaczej etykieta roku w widgecie będzie nieaktualna (dane miesiąca i tak liczone są po bieżącej dacie telefonu/serwera Google, nie po tym polu).
+- Skrypt wybiera wiersz tylko po miesiącu, więc arkusz z innego roku zwraca kwoty z tamtego roku. Aplikacja porównuje `Ustawienia!B5` z bieżącym rokiem i zamiast nich pokazuje **Arkusz z 2026** - zobacz [Przejście na nowy rok](#5-przejście-na-nowy-rok).
 
 ## Status projektu
 

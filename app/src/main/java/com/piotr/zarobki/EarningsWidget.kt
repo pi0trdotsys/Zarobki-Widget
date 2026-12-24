@@ -63,6 +63,13 @@ object WidgetKeys {
     val REFRESHING = booleanPreferencesKey("refreshing")
 }
 
+/** Wartości [WidgetKeys.STATUS], przy których widżet ma już dane z arkusza. */
+object WidgetStatus {
+    const val OK = "ok"
+    /** Arkusz jest z innego roku: zamiast kwot piszemy „Arkusz z 2026”. */
+    const val OTHER_YEAR = "other_year"
+}
+
 private val PL = Locale.forLanguageTag("pl-PL")
 
 class EarningsWidget : GlanceAppWidget() {
@@ -148,7 +155,7 @@ class EarningsWidget : GlanceAppWidget() {
         val month = prefs[WidgetKeys.MONTH] ?: ""
         val year = prefs[WidgetKeys.YEAR] ?: 0
         val base = when {
-            month.isBlank() -> "ZAROBKI"
+            month.isBlank() || prefs[WidgetKeys.STATUS] == WidgetStatus.OTHER_YEAR -> "ZAROBKI"
             short -> month.take(3).uppercase(PL)
             else -> "$month $year".uppercase(PL)
         }
@@ -172,6 +179,8 @@ class EarningsWidget : GlanceAppWidget() {
             when (status) {
                 "error" -> Text("Błąd", style = TextStyle(color = c.accentWarn, fontSize = valueSize))
                 "loading" -> Text("...", style = TextStyle(color = c.textMuted, fontSize = valueSize))
+                WidgetStatus.OTHER_YEAR -> Text("Arkusz z ${prefs[WidgetKeys.YEAR]}", maxLines = 2,
+                    style = TextStyle(color = c.accentWarn, fontSize = if (roomy) 13.sp else 10.sp, fontWeight = FontWeight.Bold))
                 else -> {
                     Text("B ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)}$suffix", maxLines = 1,
                         style = TextStyle(color = c.textPrimary, fontSize = valueSize, fontWeight = FontWeight.Bold))
@@ -195,6 +204,8 @@ class EarningsWidget : GlanceAppWidget() {
                 "error" -> Text(prefs[WidgetKeys.ERROR_MSG] ?: "Błąd odświeżania", maxLines = 2,
                     style = TextStyle(color = c.accentWarn, fontSize = 10.sp))
                 "loading" -> Text("Wczytywanie...", style = TextStyle(color = c.textMuted, fontSize = 10.sp))
+                WidgetStatus.OTHER_YEAR -> Text("Arkusz z ${prefs[WidgetKeys.YEAR]}", maxLines = 1,
+                    style = TextStyle(color = c.accentWarn, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 else -> Row {
                     Text("B ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)} zł", maxLines = 1,
                         style = TextStyle(color = c.textPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
@@ -224,6 +235,13 @@ class EarningsWidget : GlanceAppWidget() {
                 "error" -> Text(errorMsg.ifBlank { "Błąd odświeżania" }, maxLines = 3,
                     style = TextStyle(color = c.accentWarn, fontSize = 11.sp))
                 "loading" -> Text("Wczytywanie...", style = TextStyle(color = c.textMuted, fontSize = 11.sp))
+                WidgetStatus.OTHER_YEAR -> {
+                    Text("Arkusz z ${prefs[WidgetKeys.YEAR]}", maxLines = 1,
+                        style = TextStyle(color = c.accentWarn, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+                    Spacer(GlanceModifier.height(2.dp))
+                    Text("Podłącz w aplikacji arkusz na bieżący rok", maxLines = 2,
+                        style = TextStyle(color = c.textMuted, fontSize = 11.sp))
+                }
                 else -> {
                     Text("Brutto: ${nf.format(prefs[WidgetKeys.GROSS] ?: 0.0)} zł", maxLines = 1,
                         style = TextStyle(color = c.textPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold))
@@ -250,13 +268,16 @@ class RefreshAction : ActionCallback {
         updateAppWidgetState(context, PreferencesGlanceStateDefinition, glanceId) { prefs ->
             prefs.toMutablePreferences().apply {
                 this[WidgetKeys.REFRESHING] = true
-                if (this[WidgetKeys.STATUS] != "ok") this[WidgetKeys.STATUS] = "loading"
+                if (!hasSheetData()) this[WidgetKeys.STATUS] = "loading"
             }
         }
         EarningsWidget().update(context, glanceId)
         WorkManager.getInstance(context).enqueue(OneTimeWorkRequestBuilder<RefreshWorker>().build())
     }
 }
+
+fun Preferences.hasSheetData(): Boolean =
+    this[WidgetKeys.STATUS] == WidgetStatus.OK || this[WidgetKeys.STATUS] == WidgetStatus.OTHER_YEAR
 
 suspend fun updateAllWidgetInstances(context: Context) {
     val manager = GlanceAppWidgetManager(context)
