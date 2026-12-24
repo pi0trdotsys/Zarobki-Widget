@@ -48,8 +48,6 @@ sealed class DayResult {
     data class Error(val message: String) : DayResult()
 }
 
-private const val OUTDATED_SCRIPT = "Zaktualizuj wdrożenie Apps Script (brak obsługi wpisywania godzin)"
-
 internal fun parseEarnings(json: JSONObject) = EarningsData(
     month = json.optString("month", "-"),
     year = json.optInt("year", 0),
@@ -67,7 +65,7 @@ class EarningsRepository {
                 val json = request(webAppUrl, secretToken)
                 FetchResult.Success(parseEarnings(json))
             } catch (e: Exception) {
-                FetchResult.Error(e.message ?: "Nieznany błąd połączenia")
+                FetchResult.Error(e.message ?: Problems.UNKNOWN)
             }
         }
 
@@ -87,7 +85,7 @@ class EarningsRepository {
                 }
                 FetchAllResult.Success(AllMonthsData(json.optInt("year", 0), months))
             } catch (e: Exception) {
-                FetchAllResult.Error(e.message ?: "Nieznany błąd połączenia")
+                FetchAllResult.Error(e.message ?: Problems.UNKNOWN)
             }
         }
 
@@ -95,7 +93,7 @@ class EarningsRepository {
         withContext(Dispatchers.IO) {
             try {
                 val json = request(webAppUrl, secretToken, "mode" to "day", "date" to date)
-                if (!json.has("date")) return@withContext DayResult.Error(OUTDATED_SCRIPT)
+                if (!json.has("date")) return@withContext DayResult.Error(Problems.OUTDATED_SCRIPT)
                 DayResult.Success(
                     DayInfo(
                         hours = json.optDouble("hours", 0.0),
@@ -103,7 +101,7 @@ class EarningsRepository {
                     )
                 )
             } catch (e: Exception) {
-                DayResult.Error(e.message ?: "Nieznany błąd połączenia")
+                DayResult.Error(e.message ?: Problems.UNKNOWN)
             }
         }
 
@@ -114,19 +112,19 @@ class EarningsRepository {
                     webAppUrl, secretToken,
                     "mode" to "set", "date" to date, "hours" to hours.toString()
                 )
-                if (!json.has("dayHours")) return@withContext FetchResult.Error(OUTDATED_SCRIPT)
+                if (!json.has("dayHours")) return@withContext FetchResult.Error(Problems.OUTDATED_SCRIPT)
                 FetchResult.Success(parseEarnings(json))
             } catch (e: Exception) {
-                FetchResult.Error(e.message ?: "Nieznany błąd połączenia")
+                FetchResult.Error(e.message ?: Problems.UNKNOWN)
             }
         }
 
     private fun request(webAppUrl: String, secretToken: String, vararg params: Pair<String, String>): JSONObject {
-        if (webAppUrl.isBlank()) throw IllegalStateException("Brak skonfigurowanego adresu URL")
+        if (webAppUrl.isBlank()) throw IllegalStateException(Problems.NO_URL)
         val builder = Uri.parse(webAppUrl).buildUpon().appendQueryParameter("token", secretToken)
         params.forEach { (k, v) -> builder.appendQueryParameter(k, v) }
         val body = httpGet(builder.build().toString())
-            ?: throw IllegalStateException("Brak odpowiedzi serwera")
+            ?: throw IllegalStateException(Problems.NO_ANSWER)
         val json = JSONObject(body)
         if (json.has("error")) throw IllegalStateException(json.getString("error"))
         return json

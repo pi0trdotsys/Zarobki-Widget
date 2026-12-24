@@ -30,10 +30,10 @@ suspend fun refreshEarnings(context: Context, settings: AppSettings): FetchResul
     if (!settings.isConfigured) {
         updateWidgets(context) {
             this[WidgetKeys.STATUS] = "error"
-            this[WidgetKeys.ERROR_MSG] = "Otwórz aplikację i podaj adres URL"
+            this[WidgetKeys.ERROR_MSG] = Problems.OPEN_APP
             this[WidgetKeys.REFRESHING] = false
         }
-        return FetchResult.Error("Podaj adres Web App")
+        return FetchResult.Error(Problems.ENTER_URL)
     }
     val result = EarningsRepository().fetch(settings.webAppUrl, settings.secretToken)
     when (result) {

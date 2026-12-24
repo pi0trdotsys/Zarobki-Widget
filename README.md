@@ -17,7 +17,7 @@
 
 You keep your working hours in a Google spreadsheet, and the spreadsheet calculates the pay. This widget puts the current month's result on the home screen and lets you add hours without opening the spreadsheet. The app has no tax rules of its own, so it always shows the same amounts as the sheet.
 
-"Zarobki" is Polish for "earnings". The interface is in Polish, so names from the app are given here with a translation. The spreadsheet itself is not in this repository: you need your own, with the [layout described below](#spreadsheet-layout).
+"Zarobki" is Polish for "earnings". The spreadsheet itself is not in this repository: you need your own, with the [layout described below](#spreadsheet-layout).
 
 ## Features
 
@@ -27,7 +27,8 @@ You keep your working hours in a Google spreadsheet, and the spreadsheet calcula
 - **No connection, no problem:** the last amounts stay on the widget until the next successful refresh.
 - **One source of truth:** all calculations stay in your spreadsheet.
 - **Eight themes:** for the app and the widget, including Material You, which takes its colors from the wallpaper (Android 12 or newer).
-- **Export of the whole year:** CSV or PDF, sent wherever you choose. The CSV opens correctly in the Polish version of Excel and in Google Sheets.
+- **Export of the whole year:** CSV or PDF, sent wherever you choose. The CSV follows the language of the app: commas and decimal points in English, semicolons and decimal commas in Polish, as the Polish Excel expects.
+- **Polish and English:** the app and the widget follow the language of the phone, or the one you choose in the app.
 - **Ready for a new year:** when the sheet is from another year, the app says so instead of showing old amounts as current.
 - **Updates from inside the app:** you see every change first, then the app downloads, checks and installs the new version.
 
@@ -58,7 +59,7 @@ If you change the script later, use **Deploy → Manage deployments → Edit →
 ### Install
 
 1. Download `ZarobkiWidget-<version>.apk` from the [latest release](https://github.com/pi0trdotsys/Zarobki-Widget/releases/latest) on the phone and open it. Android asks whether your browser may install apps; allow it and confirm.
-2. In the app paste the address into **Adres Web App (Apps Script)** and the token into **Tajny token** (secret token), then tap **Zapisz i odśwież** (save and refresh). The current month appears under the button.
+2. In the app paste the address into **Web app URL (Apps Script)** and the token into **Secret token**, then tap **Save and refresh**. The current month appears under the button.
 3. Press and hold an empty spot on the home screen, open the widget list, find **Zarobki Widget** and drag it to the screen.
 
 The APK is signed with a debug key. That is enough for your own phone, but not for the Play Store.
@@ -87,22 +88,22 @@ You can also open the folder in Android Studio, wait until Gradle downloads the 
 ## Usage
 
 - **Tap the amounts** to refresh them. The ↻ sign next to the month means that it is running.
-- **Tap +** to enter hours. Choose **Dziś** (today) or **Wczoraj** (yesterday), set the hours in half-hour steps or with the 4, 6, 8, 10 and 12 hour buttons, and tap **Zapisz** (save). The window shows what the sheet has now, and 0 hours removes the entry. **Otwórz arkusz** (open the spreadsheet) goes to that day's cell in Google Sheets.
+- **Tap +** to enter hours. Choose **Today** or **Yesterday**, set the hours in half-hour steps or with the 4, 6, 8, 10 and 12 hour buttons, and tap **Save**. The window shows what the sheet has now, and 0 hours removes the entry. **Open sheet** goes to that day's cell in Google Sheets.
 - **Resize the widget** to see more:
 
 | Size | What you see |
 |---|---|
-| 2×1 | the month in short, gross (`B`) and net (`N`) without decimals |
+| 2×1 | the month in short, gross (`G`) and net (`N`) without decimals |
 | 3×1 | the full month and both amounts in one row |
 | 3×2 and more | both amounts with decimals and the time of the last refresh |
 
 ### Switch to a new year
 
-One spreadsheet covers one year. From January 1 the app and the widget show, for example, **Arkusz z 2026** (sheet from 2026) instead of last year's amounts until you switch:
+One spreadsheet covers one year. From January 1 the app and the widget show, for example, **Sheet from 2026** instead of last year's amounts until you switch:
 
 1. In Google Sheets choose **File → Make a copy** to keep the past year.
 2. In the connected spreadsheet clear the hours in every month and enter the new year in `Ustawienia!B5`.
-3. In the app tap **Zapisz i odśwież**. The address and the token stay the same.
+3. In the app tap **Save and refresh**. The address and the token stay the same.
 
 ## How it works
 
@@ -156,7 +157,7 @@ To release a version, raise `versionName` and `versionCode` in `app/build.gradle
 
 Active. Known limitations:
 
-- The interface is only in Polish.
+- The list of changes shown before an update is in Polish.
 - The script address is protected by the token only, not by signing in.
 - Google puts the script to sleep, so the first request after a longer break can take a few seconds. This is normal.
 - The script picks the row by month only. That is why the app compares `Ustawienia!B5` with the current year and asks you to [switch to a new year](#switch-to-a-new-year).
