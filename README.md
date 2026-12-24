@@ -157,7 +157,7 @@ To release a version, raise `versionName` and `versionCode` in `app/build.gradle
 
 Active. Known limitations:
 
-- The list of changes shown before an update is in Polish.
+- The list of changes shown before an update is only in Polish up to version 1.7.
 - The script address is protected by the token only, not by signing in.
 - Google puts the script to sleep, so the first request after a longer break can take a few seconds. This is normal.
 - The script picks the row by month only. That is why the app compares `Ustawienia!B5` with the current year and asks you to [switch to a new year](#switch-to-a-new-year).
