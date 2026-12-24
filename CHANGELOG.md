@@ -2,6 +2,15 @@
 
 Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 
+## 1.8
+
+### Nowości
+- Animowany ekran startowy: pierścień się zapełnia, a w środek uderza błyskawica. Na dole jest logo NullPointer Studio (Android 12 i nowsze).
+- Znak studia na dole ekranu ustawień.
+
+### Poprawki
+- W jasnym motywie Arctic godzina i bateria u góry ekranu są czytelne.
+
 ## 1.7
 
 ### Nowy rok

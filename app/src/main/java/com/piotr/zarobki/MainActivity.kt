@@ -1,5 +1,6 @@
 package com.piotr.zarobki
 
+import android.app.Activity
 import android.content.Context
 import android.content.Intent
 import android.graphics.Paint
@@ -44,6 +45,7 @@ import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -55,11 +57,13 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalView
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.core.content.FileProvider
+import androidx.core.view.WindowCompat
 import androidx.work.ExistingPeriodicWorkPolicy
 import androidx.work.PeriodicWorkRequestBuilder
 import androidx.work.WorkManager
@@ -78,6 +82,7 @@ import java.util.concurrent.TimeUnit
 
 class MainActivity : ComponentActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
+        showAppSplash()
         super.onCreate(savedInstanceState)
         AppUpdater.start(application)
         setContent { ZarobkiApp() }
@@ -109,6 +114,13 @@ fun ZarobkiApp() {
         refreshing = true
         status = describe(refreshEarnings(context, settingsRepo.current()))
         refreshing = false
+    }
+
+    // Arctic jest jedynym jasnym motywem: tylko na nim godzina i bateria muszą być ciemne.
+    val view = LocalView.current
+    SideEffect {
+        val window = (view.context as Activity).window
+        WindowCompat.getInsetsController(window, view).isAppearanceLightStatusBars = selectedTheme == ThemeName.ARCTIC
     }
 
     // Od razu po otwarciu widać bieżący miesiąc albo to, że arkusz jest z innego roku.
@@ -204,6 +216,7 @@ fun ZarobkiApp() {
 
             Spacer(Modifier.height(24.dp))
             Surface(color = MaterialTheme.colorScheme.background) { UpdateCard(texts = updateTexts) }
+            StudioBadge(color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
         UpdateHost(updateTexts)
     }
