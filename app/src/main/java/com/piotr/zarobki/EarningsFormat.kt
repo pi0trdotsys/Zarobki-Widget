@@ -1,6 +1,9 @@
 package com.piotr.zarobki
 
+import java.time.Instant
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.format.DateTimeFormatter
 
 /**
  * „Arkusz z 2026”, gdy arkusz jest z innego roku niż bieżący, inaczej null.
@@ -12,6 +15,24 @@ fun otherYearLabel(sheetYear: Int, today: LocalDate = LocalDate.now()): String? 
     if (sheetYear > 0 && sheetYear != today.year) sheetFrom(sheetYear) else null
 
 internal fun sheetFrom(year: Int): String = tr("Arkusz z $year", "Sheet from $year")
+
+/**
+ * Kiedy pobrano kwoty: „14:05” dzisiaj, „24.12” wcześniej, bo sama godzina wyglądałaby na dzisiejszą.
+ * Widżet sprzed aktualizacji ma zapisaną tylko godzinę [saved].
+ */
+internal fun syncLabel(at: Long?, saved: String, now: Long, zone: ZoneId = ZoneId.systemDefault()): String {
+    if (at == null) return saved
+    val time = Instant.ofEpochMilli(at).atZone(zone)
+    val today = time.toLocalDate() == Instant.ofEpochMilli(now).atZone(zone).toLocalDate()
+    return DateTimeFormatter.ofPattern(if (today) "HH:mm" else tr("d.MM", "d MMM"), AppLanguage.locale).format(time)
+}
+
+/** Ostrzeżenie zamiast nazwy miesiąca, gdy odświeżenie się nie udało i widżet pokazuje kwoty z [time]; null = kwoty są aktualne. */
+internal fun staleHeader(hasData: Boolean, error: String?, time: String, short: Boolean): String? = when {
+    !hasData || error.isNullOrBlank() -> null
+    short -> "⚠ $time".trim()
+    else -> tr("⚠ DANE Z $time", "⚠ DATA FROM $time").trim()
+}
 
 /** Jedno zdanie o wyniku odświeżenia, do pokazania w aplikacji. */
 fun describe(result: FetchResult, today: LocalDate = LocalDate.now()): String = when (result) {

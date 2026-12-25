@@ -11,6 +11,7 @@ import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.booleanPreferencesKey
 import androidx.datastore.preferences.core.doublePreferencesKey
 import androidx.datastore.preferences.core.intPreferencesKey
+import androidx.datastore.preferences.core.longPreferencesKey
 import androidx.datastore.preferences.core.stringPreferencesKey
 import androidx.glance.GlanceId
 import androidx.glance.GlanceModifier
@@ -56,6 +57,8 @@ object WidgetKeys {
     val GROSS = doublePreferencesKey("gross")
     val NET = doublePreferencesKey("net")
     val LAST_SYNC = stringPreferencesKey("last_sync")
+    /** Chwila ostatniego udanego pobrania; samo „14:05” z [LAST_SYNC] nie mówi, że to wczoraj. */
+    val LAST_SYNC_AT = longPreferencesKey("last_sync_at")
     val ERROR_MSG = stringPreferencesKey("error_msg")
     val THEME = stringPreferencesKey("theme")
     val EDIT_URL = stringPreferencesKey("edit_url")
@@ -150,6 +153,12 @@ class EarningsWidget : GlanceAppWidget() {
         }
     }
 
+    private fun warning(prefs: Preferences, short: Boolean): String? =
+        staleHeader(prefs.hasSheetData(), prefs[WidgetKeys.ERROR_MSG], syncTime(prefs), short)
+
+    private fun syncTime(prefs: Preferences): String =
+        syncLabel(prefs[WidgetKeys.LAST_SYNC_AT], prefs[WidgetKeys.LAST_SYNC] ?: "", System.currentTimeMillis())
+
     private fun header(prefs: Preferences, short: Boolean): String {
         val month = prefs[WidgetKeys.MONTH] ?: ""
         val year = prefs[WidgetKeys.YEAR] ?: 0
@@ -172,8 +181,9 @@ class EarningsWidget : GlanceAppWidget() {
 
         Shell(c, hPad = if (roomy) 10.dp else 6.dp, vPad = 3.dp,
             buttonWidth = if (roomy) 30.dp else 24.dp, plusSize = if (roomy) 20.sp else 16.sp) {
-            Text(header(prefs, short = true), maxLines = 1,
-                style = TextStyle(color = c.accentPrimary, fontSize = labelSize, fontWeight = FontWeight.Bold))
+            val stale = warning(prefs, short = true)
+            Text(stale ?: header(prefs, short = true), maxLines = 1,
+                style = TextStyle(color = if (stale == null) c.accentPrimary else c.accentWarn, fontSize = labelSize, fontWeight = FontWeight.Bold))
             if (roomy) Spacer(GlanceModifier.height(2.dp))
             when (status) {
                 "error" -> Text(tr("Błąd", "Error"), style = TextStyle(color = c.accentWarn, fontSize = valueSize))
@@ -196,8 +206,9 @@ class EarningsWidget : GlanceAppWidget() {
         val nf = NumberFormat.getIntegerInstance(AppLanguage.locale)
 
         Shell(c, hPad = 10.dp, vPad = 6.dp, buttonWidth = 32.dp, plusSize = 20.sp) {
-            Text(header(prefs, short = false), maxLines = 1,
-                style = TextStyle(color = c.accentPrimary, fontSize = 10.sp, fontWeight = FontWeight.Bold))
+            val stale = warning(prefs, short = false)
+            Text(stale ?: header(prefs, short = false), maxLines = 1,
+                style = TextStyle(color = if (stale == null) c.accentPrimary else c.accentWarn, fontSize = 10.sp, fontWeight = FontWeight.Bold))
             Spacer(GlanceModifier.height(2.dp))
             when (status) {
                 "error" -> Text(prefs[WidgetKeys.ERROR_MSG]?.let(::problemText) ?: tr("Błąd odświeżania", "Refresh failed"), maxLines = 2,
@@ -219,7 +230,7 @@ class EarningsWidget : GlanceAppWidget() {
     @Composable
     private fun FullContent(prefs: Preferences, c: WidgetColors) {
         val status = prefs[WidgetKeys.STATUS] ?: "loading"
-        val lastSync = prefs[WidgetKeys.LAST_SYNC] ?: ""
+        val lastSync = syncTime(prefs)
         val errorMsg = prefs[WidgetKeys.ERROR_MSG] ?: ""
         val nf = NumberFormat.getNumberInstance(AppLanguage.locale).apply {
             minimumFractionDigits = 2; maximumFractionDigits = 2

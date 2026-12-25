@@ -7,9 +7,6 @@ import androidx.glance.appwidget.state.updateAppWidgetState
 import androidx.glance.state.PreferencesGlanceStateDefinition
 import androidx.work.CoroutineWorker
 import androidx.work.WorkerParameters
-import java.text.SimpleDateFormat
-import java.util.Date
-import java.util.Locale
 
 class RefreshWorker(appContext: Context, params: WorkerParameters) :
     CoroutineWorker(appContext, params) {
@@ -49,7 +46,7 @@ suspend fun refreshEarnings(context: Context, settings: AppSettings): FetchResul
 }
 
 suspend fun storeEarnings(context: Context, data: EarningsData, theme: String) {
-    val timeLabel = SimpleDateFormat("HH:mm", Locale.forLanguageTag("pl-PL")).format(Date())
+    val now = System.currentTimeMillis()
     updateWidgets(context) {
         this[WidgetKeys.THEME] = theme
         this[WidgetKeys.STATUS] = if (otherYearLabel(data.year) == null) WidgetStatus.OK else WidgetStatus.OTHER_YEAR
@@ -57,7 +54,8 @@ suspend fun storeEarnings(context: Context, data: EarningsData, theme: String) {
         this[WidgetKeys.YEAR] = data.year
         this[WidgetKeys.GROSS] = data.gross
         this[WidgetKeys.NET] = data.net
-        this[WidgetKeys.LAST_SYNC] = timeLabel
+        this[WidgetKeys.LAST_SYNC_AT] = now
+        this[WidgetKeys.LAST_SYNC] = syncLabel(now, "", now)
         this[WidgetKeys.EDIT_URL] = data.editUrl
         this[WidgetKeys.REFRESHING] = false
         remove(WidgetKeys.ERROR_MSG)
