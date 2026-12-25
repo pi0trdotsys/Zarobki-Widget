@@ -7,6 +7,8 @@ import org.junit.Assert.assertNull
 import org.junit.Assert.assertTrue
 import org.junit.Test
 import java.time.LocalDate
+import java.time.ZoneId
+import java.time.ZonedDateTime
 
 class EarningsFormatTest {
 
@@ -66,5 +68,23 @@ class EarningsFormatTest {
         val csv = earningsCsv(AllMonthsData(2026, listOf(MonthData("Maj; \"nowa\" stawka", 1.0, 2.0, 3.0))))
         assertTrue(csv.startsWith("\uFEFF"))
         assertTrue(csv, "\"Maj; \"\"nowa\"\" stawka\";1,00;2,00;3,00" in csv)
+    }
+
+    @Test
+    fun `small widgets warn when the amounts are old`() {
+        assertEquals("⚠ 14:05", staleHeader(hasData = true, error = Problems.NO_ANSWER, time = "14:05", short = true))
+        assertEquals("⚠ DANE Z 24.12", staleHeader(hasData = true, error = Problems.NO_ANSWER, time = "24.12", short = false))
+        assertNull("świeże kwoty", staleHeader(hasData = true, error = null, time = "14:05", short = true))
+        assertNull("sam błąd ma osobny napis", staleHeader(hasData = false, error = Problems.NO_ANSWER, time = "", short = true))
+    }
+
+    @Test
+    fun `an hour from another day is shown as a date`() {
+        val zone = ZoneId.of("Europe/Warsaw")
+        val saved = ZonedDateTime.of(2026, 12, 24, 14, 5, 0, 0, zone)
+        fun label(now: ZonedDateTime) = syncLabel(saved.toInstant().toEpochMilli(), "14:05", now.toInstant().toEpochMilli(), zone)
+        assertEquals("14:05", label(saved.plusHours(3)))
+        assertEquals("24.12", label(saved.plusHours(12)))
+        assertEquals("widżet sprzed aktualizacji", "14:05", syncLabel(null, "14:05", 0, zone))
     }
 }
