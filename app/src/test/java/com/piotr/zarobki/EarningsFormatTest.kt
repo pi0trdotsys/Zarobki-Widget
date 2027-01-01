@@ -87,4 +87,42 @@ class EarningsFormatTest {
         assertEquals("24.12", label(saved.plusHours(12)))
         assertEquals("widżet sprzed aktualizacji", "14:05", syncLabel(null, "14:05", 0, zone))
     }
+
+    private val withGoal = parseEarnings(
+        JSONObject("""{"month":"Styczeń","year":2027,"hours":8,"gross":304,"net":238.71,"goal":5000,"forecast":4535.54}""")
+    )
+
+    /** Java wstawia między tysiące twardą spację, różną zależnie od wersji. */
+    private fun String.plainSpaces() = replace(Regex("[\\u00A0\\u202F]"), " ")
+
+    @Test
+    fun `goal and forecast from the sheet are shown`() {
+        assertEquals("4%", goalShare(withGoal.net, withGoal.goal))
+        assertEquals("P 4 536 zł", goalLine(withGoal.goal, withGoal.forecast, short = true)?.plainSpaces())
+        assertEquals("Prognoza 4 536 / 5 000 zł", goalLine(withGoal.goal, withGoal.forecast, short = false)?.plainSpaces())
+        assertEquals(
+            "Styczeń 2027: brutto 304,00 zł, netto 238,71 zł, prognoza 4535,54 zł, cel 5000,00 zł",
+            describe(FetchResult.Success(withGoal), newYear)
+        )
+    }
+
+    @Test
+    fun `before the first entry only the goal is shown`() {
+        assertEquals("Cel 5 000 zł", goalLine(5000.0, 0.0, short = true)?.plainSpaces())
+        assertEquals("0%", goalShare(0.0, 5000.0))
+    }
+
+    @Test
+    fun `script without a goal leaves the widget as it was`() {
+        assertEquals(0.0, oldSheet.goal, 0.0)
+        assertNull(goalShare(oldSheet.net, oldSheet.goal))
+        assertNull(goalLine(oldSheet.goal, oldSheet.forecast, short = true))
+    }
+
+    @Test
+    fun `hundred percent means the goal is reached`() {
+        assertEquals("99%", goalShare(4999.99, 5000.0))
+        assertEquals("100%", goalShare(5000.0, 5000.0))
+        assertEquals("112%", goalShare(5600.0, 5000.0))
+    }
 }

@@ -56,6 +56,8 @@ object WidgetKeys {
     val YEAR = intPreferencesKey("year")
     val GROSS = doublePreferencesKey("gross")
     val NET = doublePreferencesKey("net")
+    val GOAL = doublePreferencesKey("goal")
+    val FORECAST = doublePreferencesKey("forecast")
     val LAST_SYNC = stringPreferencesKey("last_sync")
     /** Chwila ostatniego udanego pobrania; samo „14:05” z [LAST_SYNC] nie mówi, że to wczoraj. */
     val LAST_SYNC_AT = longPreferencesKey("last_sync_at")
@@ -79,10 +81,11 @@ class EarningsWidget : GlanceAppWidget() {
         private val SMALL_TALL = DpSize(110.dp, 64.dp)
         // Szerokości, od których obie kwoty mieszczą się obok przycisku +. Pole 2×1 ma na wielu telefonach ok. 180 dp.
         private val MEDIUM = DpSize(220.dp, 40.dp)
+        private val MEDIUM_TALL = DpSize(220.dp, 64.dp)
         private val LARGE = DpSize(210.dp, 110.dp)
     }
 
-    override val sizeMode = SizeMode.Responsive(setOf(SMALL, SMALL_TALL, MEDIUM, LARGE))
+    override val sizeMode = SizeMode.Responsive(setOf(SMALL, SMALL_TALL, MEDIUM, MEDIUM_TALL, LARGE))
     override val stateDefinition = PreferencesGlanceStateDefinition
 
     override suspend fun provideGlance(context: Context, id: GlanceId) {
@@ -167,24 +170,31 @@ class EarningsWidget : GlanceAppWidget() {
             short -> monthName(month).take(3).uppercase(AppLanguage.locale)
             else -> "${monthName(month)} $year".uppercase(AppLanguage.locale)
         }
-        return if (prefs[WidgetKeys.REFRESHING] == true) "$base ↻" else base
+        val share = if (prefs[WidgetKeys.STATUS] == WidgetStatus.OK) goalShare(prefs[WidgetKeys.NET] ?: 0.0, prefs[WidgetKeys.GOAL] ?: 0.0) else null
+        val text = if (share == null) base else "$base · $share"
+        return if (prefs[WidgetKeys.REFRESHING] == true) "$text ↻" else text
     }
+
+    private fun goalLine(prefs: Preferences, short: Boolean): String? =
+        if (prefs[WidgetKeys.STATUS] == WidgetStatus.OK) goalLine(prefs[WidgetKeys.GOAL] ?: 0.0, prefs[WidgetKeys.FORECAST] ?: 0.0, short) else null
 
     @Composable
     private fun CompactContent(prefs: Preferences, c: WidgetColors) {
         val status = prefs[WidgetKeys.STATUS] ?: "loading"
         val nf = NumberFormat.getIntegerInstance(AppLanguage.locale)
         val roomy = LocalSize.current.height >= 64.dp
-        val labelSize = if (roomy) 11.sp else 9.sp
-        val valueSize = if (roomy) 15.sp else 10.sp
+        // Trzecia linia mieści się w 64 dp tylko z mniejszym pismem. W najniższym widżecie zostaje sam procent w nagłówku.
+        val goal = if (roomy) goalLine(prefs, short = true) else null
+        val labelSize = if (goal != null) 9.sp else if (roomy) 11.sp else 9.sp
+        val valueSize = if (goal != null) 11.sp else if (roomy) 15.sp else 10.sp
         val suffix = if (roomy) " zł" else ""
 
-        Shell(c, hPad = if (roomy) 10.dp else 6.dp, vPad = 3.dp,
+        Shell(c, hPad = if (roomy) 10.dp else 6.dp, vPad = if (goal != null) 1.dp else 3.dp,
             buttonWidth = if (roomy) 30.dp else 24.dp, plusSize = if (roomy) 20.sp else 16.sp) {
             val stale = warning(prefs, short = true)
             Text(stale ?: header(prefs, short = true), maxLines = 1,
                 style = TextStyle(color = if (stale == null) c.accentPrimary else c.accentWarn, fontSize = labelSize, fontWeight = FontWeight.Bold))
-            if (roomy) Spacer(GlanceModifier.height(2.dp))
+            if (roomy && goal == null) Spacer(GlanceModifier.height(2.dp))
             when (status) {
                 "error" -> Text(tr("Błąd", "Error"), style = TextStyle(color = c.accentWarn, fontSize = valueSize))
                 "loading" -> Text("...", style = TextStyle(color = c.textMuted, fontSize = valueSize))
@@ -195,6 +205,8 @@ class EarningsWidget : GlanceAppWidget() {
                         style = TextStyle(color = c.textPrimary, fontSize = valueSize, fontWeight = FontWeight.Bold))
                     Text("N ${nf.format(prefs[WidgetKeys.NET] ?: 0.0)}$suffix", maxLines = 1,
                         style = TextStyle(color = c.accentPrimary, fontSize = valueSize, fontWeight = FontWeight.Bold))
+                    if (goal != null) Text(goal, maxLines = 1,
+                        style = TextStyle(color = c.textMuted, fontSize = valueSize, fontWeight = FontWeight.Bold))
                 }
             }
         }
@@ -205,7 +217,9 @@ class EarningsWidget : GlanceAppWidget() {
         val status = prefs[WidgetKeys.STATUS] ?: "loading"
         val nf = NumberFormat.getIntegerInstance(AppLanguage.locale)
 
-        Shell(c, hPad = 10.dp, vPad = 6.dp, buttonWidth = 32.dp, plusSize = 20.sp) {
+        val goal = if (LocalSize.current.height >= 64.dp) goalLine(prefs, short = false) else null
+
+        Shell(c, hPad = 10.dp, vPad = if (goal != null) 3.dp else 6.dp, buttonWidth = 32.dp, plusSize = 20.sp) {
             val stale = warning(prefs, short = false)
             Text(stale ?: header(prefs, short = false), maxLines = 1,
                 style = TextStyle(color = if (stale == null) c.accentPrimary else c.accentWarn, fontSize = 10.sp, fontWeight = FontWeight.Bold))
@@ -224,6 +238,7 @@ class EarningsWidget : GlanceAppWidget() {
                         style = TextStyle(color = c.accentPrimary, fontSize = 13.sp, fontWeight = FontWeight.Bold))
                 }
             }
+            if (goal != null) Text(goal, maxLines = 1, style = TextStyle(color = c.textMuted, fontSize = 11.sp))
         }
     }
 
@@ -236,10 +251,13 @@ class EarningsWidget : GlanceAppWidget() {
             minimumFractionDigits = 2; maximumFractionDigits = 2
         }
 
-        Shell(c, hPad = 12.dp, vPad = 12.dp, buttonWidth = 40.dp, plusSize = 24.sp) {
+        val goal = goalLine(prefs, short = false)
+        val gap = if (goal != null) 3.dp else 6.dp
+
+        Shell(c, hPad = 12.dp, vPad = if (goal != null) 6.dp else 12.dp, buttonWidth = 40.dp, plusSize = 24.sp) {
             Text(header(prefs, short = false), maxLines = 1,
-                style = TextStyle(color = c.accentPrimary, fontSize = 12.sp, fontWeight = FontWeight.Bold))
-            Spacer(GlanceModifier.height(6.dp))
+                style = TextStyle(color = c.accentPrimary, fontSize = if (goal != null) 10.sp else 12.sp, fontWeight = FontWeight.Bold))
+            Spacer(GlanceModifier.height(gap))
 
             when (status) {
                 "error" -> Text(problemText(errorMsg).ifBlank { tr("Błąd odświeżania", "Refresh failed") }, maxLines = 3,
@@ -258,10 +276,11 @@ class EarningsWidget : GlanceAppWidget() {
                     Spacer(GlanceModifier.height(2.dp))
                     Text(tr("Netto", "Net") + ": ${nf.format(prefs[WidgetKeys.NET] ?: 0.0)} zł", maxLines = 1,
                         style = TextStyle(color = c.accentPrimary, fontSize = 15.sp, fontWeight = FontWeight.Bold))
+                    if (goal != null) Text(goal, maxLines = 1, style = TextStyle(color = c.textMuted, fontSize = 10.sp))
                 }
             }
 
-            Spacer(GlanceModifier.height(6.dp))
+            Spacer(GlanceModifier.height(gap))
             val footer = when {
                 errorMsg.isNotBlank() && lastSync.isNotBlank() -> tr("Dane z $lastSync · dotknij, by ponowić", "Data from $lastSync · tap to retry")
                 lastSync.isNotBlank() -> tr("Aktualizacja: $lastSync", "Updated: $lastSync")

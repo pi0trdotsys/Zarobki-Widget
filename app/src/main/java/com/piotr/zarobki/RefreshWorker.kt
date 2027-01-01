@@ -54,6 +54,8 @@ suspend fun storeEarnings(context: Context, data: EarningsData, theme: String) {
         this[WidgetKeys.YEAR] = data.year
         this[WidgetKeys.GROSS] = data.gross
         this[WidgetKeys.NET] = data.net
+        this[WidgetKeys.GOAL] = data.goal
+        this[WidgetKeys.FORECAST] = data.forecast
         this[WidgetKeys.LAST_SYNC_AT] = now
         this[WidgetKeys.LAST_SYNC] = syncLabel(now, "", now)
         this[WidgetKeys.EDIT_URL] = data.editUrl

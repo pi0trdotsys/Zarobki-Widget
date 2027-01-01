@@ -13,7 +13,11 @@ data class EarningsData(
     val hours: Double,
     val gross: Double,
     val net: Double,
-    val editUrl: String = ""
+    val editUrl: String = "",
+    /** Miesięczny cel netto; 0 = arkusz go nie ma. */
+    val goal: Double = 0.0,
+    /** Prognoza netto na koniec miesiąca; 0 = jeszcze jej nie ma. */
+    val forecast: Double = 0.0
 )
 
 data class MonthData(
@@ -54,7 +58,9 @@ internal fun parseEarnings(json: JSONObject) = EarningsData(
     hours = json.optDouble("hours", 0.0),
     gross = json.optDouble("gross", 0.0),
     net = json.optDouble("net", 0.0),
-    editUrl = json.optString("editUrl", "")
+    editUrl = json.optString("editUrl", ""),
+    goal = json.optDouble("goal", 0.0),
+    forecast = json.optDouble("forecast", 0.0)
 )
 
 class EarningsRepository {

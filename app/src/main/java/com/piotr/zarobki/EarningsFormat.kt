@@ -1,9 +1,11 @@
 package com.piotr.zarobki
 
+import java.text.NumberFormat
 import java.time.Instant
 import java.time.LocalDate
 import java.time.ZoneId
 import java.time.format.DateTimeFormatter
+import kotlin.math.floor
 
 /**
  * „Arkusz z 2026”, gdy arkusz jest z innego roku niż bieżący, inaczej null.
@@ -34,6 +36,24 @@ internal fun staleHeader(hasData: Boolean, error: String?, time: String, short: 
     else -> tr("⚠ DANE Z $time", "⚠ DATA FROM $time").trim()
 }
 
+/** „48%” celu netto albo null, gdy arkusz nie ma celu. W dół, żeby 100% znaczyło cel osiągnięty. */
+internal fun goalShare(net: Double, goal: Double): String? =
+    if (goal > 0) "${floor(net / goal * 100 + 1e-9).toInt()}%" else null
+
+/**
+ * Linia o celu na widżecie: prognoza, a przed pierwszym wpisem w miesiącu sam cel. Null, gdy arkusz nie ma celu.
+ * [short] jest dla widżetu 2×1, gdzie kwoty mają jednoliterowe skróty.
+ */
+internal fun goalLine(goal: Double, forecast: Double, short: Boolean): String? {
+    val nf = NumberFormat.getIntegerInstance(AppLanguage.locale)
+    return when {
+        goal <= 0 -> null
+        forecast <= 0 -> tr("Cel", "Goal") + " ${nf.format(goal)} zł"
+        short -> tr("P", "F") + " ${nf.format(forecast)} zł"
+        else -> tr("Prognoza", "Forecast") + " ${nf.format(forecast)} / ${nf.format(goal)} zł"
+    }
+}
+
 /** Jedno zdanie o wyniku odświeżenia, do pokazania w aplikacji. */
 fun describe(result: FetchResult, today: LocalDate = LocalDate.now()): String = when (result) {
     is FetchResult.Error -> tr("Błąd: ", "Error: ") + problemText(result.message)
@@ -43,7 +63,9 @@ fun describe(result: FetchResult, today: LocalDate = LocalDate.now()): String = 
                 "Podłącz arkusz na ${today.year}, żeby zobaczyć bieżące kwoty.",
                 "Connect a sheet for ${today.year} to see current amounts."
             ) }
-            ?: "${monthName(month)} $year: " + tr("brutto", "gross") + " ${amount(gross)} zł, " + tr("netto", "net") + " ${amount(net)} zł"
+            ?: "${monthName(month)} $year: " + tr("brutto", "gross") + " ${amount(gross)} zł, " + tr("netto", "net") + " ${amount(net)} zł" +
+                (if (forecast > 0) ", " + tr("prognoza", "forecast") + " ${amount(forecast)} zł" else "") +
+                (if (goal > 0) ", " + tr("cel", "goal") + " ${amount(goal)} zł" else "")
     }
 }
 

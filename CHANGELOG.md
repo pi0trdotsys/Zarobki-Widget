@@ -2,12 +2,16 @@
 
 Te same opisy pokazuje aplikacja przed aktualizacją i po niej.
 
-## Następna wersja
+## 1.9
 
+- Widget pokazuje, jaki procent miesięcznego celu netto już masz, i prognozę na koniec miesiąca (`P` w widgecie 2×1). Cel i prognozę liczy arkusz, w zakresach nazwanych `CelNetto` i `PrognozaNetto`. Trzeba wkleić nowy `Code.gs` i wdrożyć nową wersję skryptu; bez tego widget działa jak dotąd.
+- Małe widgety ostrzegają znakiem `⚠`, gdy odświeżenie się nie udało i kwoty są stare. Pokazują godzinę albo datę ostatniego udanego pobrania.
 - Opis zmian jest tylko w języku aplikacji. Wcześniej wersje opisane po polsku i po angielsku pokazywały oba opisy naraz, także w powiadomieniu.
 
 ### English
 
+- The widget shows how much of your monthly net goal you have reached, and a forecast for the end of the month (`F` on the 2×1 widget). The spreadsheet calculates both, in the named ranges `CelNetto` and `PrognozaNetto`. Paste the new `Code.gs` and deploy a new version of the script; without it the widget works as before.
+- Small widgets warn with `⚠` when a refresh failed and the amounts are old. They show the time or the date of the last good refresh.
 - The list of changes is only in the language of the app. Versions described in Polish and in English used to show both at once, also in the notification.
 
 ## 1.8

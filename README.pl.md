@@ -107,7 +107,7 @@ Możesz też otworzyć ten folder w Android Studio, poczekać, aż Gradle pobier
 
 | Rozmiar | Co widać |
 |---|---|
-| 2×1 | skrót miesiąca, brutto (`B`) i netto (`N`) bez groszy |
+| 2×1 | skrót miesiąca, brutto (`B`) i netto (`N`) bez groszy; gdy arkusz ma cel, także jego procent i prognoza (`P`) |
 | 3×1 | pełna nazwa miesiąca i obie kwoty w jednym wierszu |
 | 3×2 i większe | obie kwoty z groszami i godzina ostatniego odświeżenia |
 
@@ -136,6 +136,8 @@ Skrypt oczekuje takich zakładek:
 | od `Styczeń` do `Grudzień` | dzień 1 w wierszu 4, następne dni pod nim, godziny w kolumnie D |
 
 Skrypt powstał dla pliku `Godziny_pracy_2026.xlsx`. Stawki, podatki i cała reszta zależą od Ciebie. Jeśli Twój arkusz wygląda inaczej, zmień wiersze i kolumny w `Code.gs`.
+
+Cel i prognoza są opcjonalne. Skrypt czyta je z dwóch zakresów nazwanych: `CelNetto` (miesięczny cel netto) i `PrognozaNetto` (prognoza netto na koniec miesiąca).
 
 ## Prywatność
 
