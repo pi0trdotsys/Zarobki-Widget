@@ -44,8 +44,16 @@ function monthSummary(ss, podsumowanie, year, date) {
     hours: values[1] || 0,
     gross: values[2] || 0,
     net: values[3] || 0,
+    goal: namedNumber(ss, "CelNetto"),
+    forecast: namedNumber(ss, "PrognozaNetto"),
     editUrl: buildEditUrl(ss, monthIndex, date.getDate())
   };
+}
+
+// Opcjonalne zakresy nazwane. Gdy arkusz ich nie ma, zwraca 0, a widget pokazuje same kwoty.
+function namedNumber(ss, name) {
+  var range = ss.getRangeByName(name);
+  return range ? Number(range.getValue()) || 0 : 0;
 }
 
 function fetchAllMonths(podsumowanie, year) {

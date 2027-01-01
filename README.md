@@ -107,7 +107,7 @@ You can also open the folder in Android Studio, wait until Gradle downloads the 
 
 | Size | What you see |
 |---|---|
-| 2×1 | the month in short, gross (`G`) and net (`N`) without decimals |
+| 2×1 | the month in short, gross (`G`) and net (`N`) without decimals; with a goal in the spreadsheet also its percentage and the forecast (`F`) |
 | 3×1 | the full month and both amounts in one row |
 | 3×2 and more | both amounts with decimals and the time of the last refresh |
 
@@ -136,6 +136,8 @@ The script expects these tabs, with Polish names:
 | `Styczeń` to `Grudzień` (January to December) | day 1 in row 4, the next days below it, hours in column D |
 
 The script was written for a file called `Godziny_pracy_2026.xlsx`. Rates, taxes and everything else are up to you. If your spreadsheet looks different, change the rows and columns in `Code.gs`.
+
+The goal and the forecast are optional. The script reads them from two named ranges: `CelNetto` (monthly net goal) and `PrognozaNetto` (net forecast for the end of the month).
 
 ## Privacy
 
